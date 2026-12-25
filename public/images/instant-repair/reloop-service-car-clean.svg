@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">RELOOP device care car</title>
+  <desc id="desc">A modern green RELOOP service car, shown from the side with balanced windows and wheels.</desc>
+  <defs>
+    <linearGradient id="body" x1="110" x2="655" y1="175" y2="379" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D8F69B"/><stop offset=".3" stop-color="#B9E842"/><stop offset=".68" stop-color="#8BCB3E"/><stop offset="1" stop-color="#5A9A3A"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="259" x2="532" y1="126" y2="255" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E6F9BF"/><stop offset=".48" stop-color="#BDEB70"/><stop offset="1" stop-color="#83BE48"/>
+    </linearGradient>
+    <linearGradient id="window" x1="279" x2="533" y1="147" y2="249" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#BFD9BD"/><stop offset=".43" stop-color="#779A83"/><stop offset="1" stop-color="#365744"/>
+    </linearGradient>
+    <linearGradient id="wheel" x1="228" x2="327" y1="303" y2="405" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F3FADD"/><stop offset=".52" stop-color="#A6C983"/><stop offset="1" stop-color="#638650"/>
+    </linearGradient>
+    <linearGradient id="skirt" x1="144" x2="629" y1="343" y2="378" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#365D3C"/><stop offset="1" stop-color="#1D3929"/>
+    </linearGradient>
+    <filter id="shadow" x="49" y="339" width="664" height="121" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="glow" x="85" y="84" width="590" height="366" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="27"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="382" cy="397" rx="290" ry="35" fill="#426D36" opacity=".19" filter="url(#shadow)"/>
+  <ellipse cx="390" cy="263" rx="274" ry="179" fill="#C9F06A" opacity=".23" filter="url(#glow)"/>
+  <circle cx="385" cy="263" r="208" stroke="#8EBE4D" stroke-opacity=".18" stroke-width="2"/>
+
+  <!-- Separate wheel groups let the rims roll with the service car. -->
+  <g class="car-wheel">
+    <circle cx="265" cy="347" r="58" fill="#20372A"/>
+    <circle cx="265" cy="347" r="42" fill="url(#wheel)" stroke="#456A3D" stroke-width="6"/>
+    <circle cx="265" cy="347" r="24" fill="#E9F4D9" stroke="#779A60" stroke-width="4"/>
+    <circle cx="265" cy="347" r="7" fill="#63864E"/>
+    <path d="M265 328v12m0 14v12m-19-19h12m14 0h12m-33-14 9 9m10 10 9 9m0-28-9 9m-10 10-9 9" stroke="#78965F" stroke-linecap="round" stroke-width="4"/>
+  </g>
+  <g class="car-wheel">
+    <circle cx="536" cy="347" r="58" fill="#20372A"/>
+    <circle cx="536" cy="347" r="42" fill="url(#wheel)" stroke="#456A3D" stroke-width="6"/>
+    <circle cx="536" cy="347" r="24" fill="#E9F4D9" stroke="#779A60" stroke-width="4"/>
+    <circle cx="536" cy="347" r="7" fill="#63864E"/>
+    <path d="M536 328v12m0 14v12m-19-19h12m14 0h12m-33-14 9 9m10 10 9 9m0-28-9 9m-10 10-9 9" stroke="#78965F" stroke-linecap="round" stroke-width="4"/>
+  </g>
+
+  <!-- one continuous body with clean wheel arches -->
+  <path d="M101 303c0-24 19-43 43-43h58l54-101c14-26 41-42 71-42h137c31 0 59 17 73 45l48 98 48 16c19 6 32 24 32 44v28h-65c-5-37-33-64-64-64s-59 27-64 64H329c-5-37-33-64-64-64s-59 27-64 64h-57c-24 0-43-19-43-43v-2Z" fill="url(#body)" stroke="#4D873B" stroke-linejoin="round" stroke-width="8"/>
+  <path d="M116 307h80m132 0h127m130 0h91" stroke="#E8F9C7" stroke-linecap="round" stroke-opacity=".55" stroke-width="5"/>
+  <path d="M107 327h94c5-37 33-64 64-64s59 27 64 64h127c5-37 33-64 64-64s59 27 64 64h87c-5 20-23 35-45 35h-8c-5-38-33-66-64-66s-59 28-64 66H329c-5-38-33-66-64-66s-59 28-64 66h-57c-20 0-36-15-37-35Z" fill="url(#skirt)"/>
+
+  <!-- windows: rear passenger window, side window, and front windshield -->
+  <path d="m273 164 14-26c8-14 23-23 40-23h91v102H248l25-53Z" fill="url(#window)" stroke="#47733E" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M432 115h31c24 0 46 13 57 34l35 68H432V115Z" fill="url(#window)" stroke="#47733E" stroke-width="6" stroke-linejoin="round"/>
+  <path d="m292 142-27 64m126-86v97m95-97 35 96" stroke="#E7F7D8" stroke-opacity=".65" stroke-linecap="round" stroke-width="5"/>
+  <path d="M298 146c9-17 20-26 37-29h57c-42 15-64 38-85 75h-33l24-46Z" fill="#F6FFE8" opacity=".2"/>
+  <path d="M260 225h279" stroke="#47733E" stroke-width="6"/>
+
+  <!-- door seams, mirror, handles, lamps and bumper -->
+  <path d="M427 225v105M302 227v101" stroke="#4D873B" stroke-opacity=".7" stroke-width="4"/>
+  <path d="M337 242h43m112 0h37" stroke="#F1FFD8" stroke-linecap="round" stroke-width="5"/>
+  <path d="M571 211h27c8 0 15 7 15 15v11h-46l-7-13c-3-6 3-13 11-13Z" fill="#75AD48" stroke="#4D873B" stroke-width="5"/>
+  <path d="M111 291h34v20h-34c-8 0-14-4-14-10s6-10 14-10Z" fill="#FFF0A1" stroke="#B6A14D" stroke-width="4"/>
+  <path d="M651 287h29c9 0 16 7 16 16v13h-45v-29Z" fill="#F4D36B" stroke="#9F873D" stroke-width="4"/>
+  <path d="M102 337h36m522 0h33" stroke="#D6E9C4" stroke-linecap="round" stroke-width="5"/>
+
+  <!-- discreet RELOOP service badge on the door -->
+  <rect x="322" y="253" width="101" height="58" rx="13" fill="#F7FAEF" fill-opacity=".96" stroke="#D5E6C0" stroke-width="2"/>
+  <path d="M340 267c-8 2-12 9-10 16 8 2 15-2 17-9 1-4-2-7-7-7Z" fill="#91C94D"/>
+  <path d="M341 282c1-5 4-9 9-12" stroke="#4D783A" stroke-linecap="round" stroke-width="2"/>
+  <text x="361" y="276" fill="#203326" font-family="Arial,sans-serif" font-size="11" font-weight="800" letter-spacing="1.2">RELOOP</text>
+  <text x="361" y="292" fill="#69834E" font-family="Arial,sans-serif" font-size="7" font-weight="700" letter-spacing="1.2">DEVICE CARE</text>
+
+  <style>
+    .car-wheel{transform-box:fill-box;transform-origin:center;animation:wheel-drive 8s cubic-bezier(.52,.04,.24,.98) infinite}
+    @keyframes wheel-drive{0%,8%,68%,100%{transform:rotate(0deg)}23%,38%{transform:rotate(360deg)}54%{transform:rotate(0deg)}}
+    @media(prefers-reduced-motion:reduce){.car-wheel{animation:none}}
+  </style>
+</svg>

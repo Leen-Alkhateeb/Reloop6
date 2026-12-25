@@ -1,0 +1,1 @@
+<span class="rl-logo" dir="ltr"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="13" width="19" height="24" rx="5"/><path class="leaf" d="M17 25C17 12 25 4 37 4C37 17 29 25 17 25Z"/><path d="M16 31V26L28 13"/></svg><span>Reloop</span></span>

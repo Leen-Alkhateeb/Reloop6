@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 620" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">RELOOP device care duck</title>
+  <desc id="desc">A smiling green duck mascot looks at a glowing phone.</desc>
+  <defs>
+    <radialGradient id="halo" cx="0" cy="0" r="1" gradientTransform="matrix(0 252 -240 0 336 302)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C9F06A" stop-opacity=".5"/><stop offset="1" stop-color="#C9F06A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hoodie" x1="214" x2="440" y1="342" y2="576" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D7F69B"/><stop offset=".48" stop-color="#9CCF53"/><stop offset="1" stop-color="#598D35"/>
+    </linearGradient>
+    <linearGradient id="chair" x1="119" x2="522" y1="324" y2="575" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C9F06A"/><stop offset=".47" stop-color="#91C94D"/><stop offset="1" stop-color="#4F8537"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="224" x2="411" y1="51" y2="144" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D6F89B"/><stop offset="1" stop-color="#7AB948"/>
+    </linearGradient>
+    <linearGradient id="head" x1="221" x2="406" y1="67" y2="302" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F2FFD4"/><stop offset=".55" stop-color="#BDEB70"/><stop offset="1" stop-color="#78B544"/>
+    </linearGradient>
+    <linearGradient id="beak" x1="335" x2="432" y1="193" y2="246" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD979"/><stop offset="1" stop-color="#E99A37"/>
+    </linearGradient>
+    <linearGradient id="phone" x1="380" x2="496" y1="354" y2="529" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#344A3A"/><stop offset="1" stop-color="#14291F"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="402" x2="482" y1="382" y2="500" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E6FFAB"/><stop offset=".5" stop-color="#B9F24F"/><stop offset="1" stop-color="#72BA36"/>
+    </linearGradient>
+    <radialGradient id="screenGlow" cx="0" cy="0" r="1" gradientTransform="matrix(0 172 -156 0 422 420)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D6FF78" stop-opacity=".8"/><stop offset="1" stop-color="#B9F24F" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="83" y="41" width="501" height="557" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="softGlow" x="268" y="233" width="294" height="314" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="333" cy="325" fill="url(#halo)" rx="250" ry="250"/>
+  <ellipse cx="327" cy="572" fill="#31532B" opacity=".2" rx="194" ry="25" filter="url(#shadow)"/>
+  <circle cx="325" cy="310" r="242" stroke="#91C74B" stroke-opacity=".22" stroke-width="2"/>
+  <circle cx="325" cy="310" r="215" stroke="#6D9E3E" stroke-opacity=".15" stroke-dasharray="4 12" stroke-width="2"/>
+
+  <g class="mascot-float">
+    <!-- cushioned green chair -->
+    <path d="M192 299c0-31 25-56 56-56h179c31 0 56 25 56 56v197H192V299Z" fill="url(#chair)" stroke="#5D963D" stroke-width="8"/>
+    <path d="M215 303c0-18 15-33 33-33h179c18 0 33 15 33 33v152H215V303Z" fill="#D9F7A4" opacity=".4"/>
+    <path d="M174 392c-32 0-58 26-58 58v78c0 21 17 38 38 38h75V430c0-21-17-38-38-38h-17Z" fill="url(#chair)" stroke="#5D963D" stroke-width="8"/>
+    <path d="M466 392c32 0 58 26 58 58v78c0 21-17 38-38 38h-75V430c0-21 17-38 38-38h17Z" fill="url(#chair)" stroke="#4F8537" stroke-width="8"/>
+    <path d="M195 514h275c20 0 36 16 36 36v8H158v-8c0-20 16-36 37-36Z" fill="#78B344" stroke="#4F8537" stroke-width="7"/>
+
+    <!-- feet -->
+    <path d="M242 524c-12 19-17 43-13 57 4 15 29 20 54 10 14-5 22-15 19-25l-18-42h-42Z" fill="#E6A844"/>
+    <path d="M356 525c-10 19-12 43-7 56 6 14 31 17 55 5 13-7 20-17 16-27l-22-39h-42Z" fill="#F1B84D"/>
+    <path d="M237 566c15 7 36 6 53-3M356 565c16 7 36 4 52-5" stroke="#D88B35" stroke-linecap="round" stroke-width="5"/>
+
+    <!-- body and hoodie -->
+    <path d="M178 395c0-44 35-79 79-79h125c46 0 83 37 83 83v127c0 31-25 56-56 56H235c-31 0-57-25-57-56V395Z" fill="url(#hoodie)" stroke="#5C963B" stroke-width="8"/>
+    <path d="M208 364c-35 9-59 40-59 77v62c0 22 18 40 40 40h19V364ZM434 364c34 9 57 40 57 77v62c0 22-18 40-40 40h-18V364Z" fill="#A7D969" stroke="#669F42" stroke-width="7"/>
+    <path d="M250 338c15 21 39 34 67 34s52-13 67-34" stroke="#E8FFC0" stroke-linecap="round" stroke-width="14"/>
+    <path d="M268 350v43M367 350v43" stroke="#F7FFD9" stroke-linecap="round" stroke-width="8"/>
+    <circle cx="268" cy="397" r="7" fill="#598D35"/><circle cx="367" cy="397" r="7" fill="#598D35"/>
+
+    <!-- neck and head -->
+    <path d="M270 265h112v82c0 29-23 52-52 52h-8c-29 0-52-23-52-52v-82Z" fill="url(#head)"/>
+    <path d="M218 158c0-73 48-124 112-124s112 51 112 124v49c0 68-50 123-112 123s-112-55-112-123v-49Z" fill="url(#head)" stroke="#669F42" stroke-width="8"/>
+    <path d="M233 145c13-59 48-91 97-96-26 24-36 49-37 82-19-5-39 0-60 14Z" fill="#DFFF9F" opacity=".65"/>
+    <!-- padded headphones and soft cap in the RELOOP greens -->
+    <path d="M209 169c-4-87 48-143 121-143s125 56 121 143" stroke="#466F3D" stroke-width="17" stroke-linecap="round"/>
+    <path d="M213 161c-4-72 44-119 117-119s121 47 117 119" stroke="#BDEB70" stroke-width="10" stroke-linecap="round"/>
+    <rect x="195" y="143" width="42" height="76" rx="19" fill="#8FC84B" stroke="#4F7B39" stroke-width="6"/>
+    <rect x="423" y="143" width="42" height="76" rx="19" fill="#79B644" stroke="#4F7B39" stroke-width="6"/>
+    <rect x="203" y="157" width="25" height="47" rx="12" fill="#D9F7A4" opacity=".8"/>
+    <rect x="432" y="157" width="25" height="47" rx="12" fill="#C9F06A" opacity=".8"/>
+    <path d="M228 125c7-57 48-91 106-91 44 0 75 19 96 53-26-9-47 0-67 13-40 25-80 32-135 25Z" fill="url(#cap)" stroke="#5B8E3B" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M230 124c40 10 78 4 110-15 30-19 58-25 86-9 18 10 30 25 35 44-22-13-47-17-75-10-43 10-93 27-156-10Z" fill="#A8DB60" stroke="#5B8E3B" stroke-width="6" stroke-linejoin="round"/>
+    <!-- face glow from the phone -->
+    <ellipse cx="383" cy="242" rx="119" ry="91" fill="#D9FF79" opacity=".45" filter="url(#softGlow)"/>
+    <ellipse cx="370" cy="239" rx="89" ry="57" fill="url(#screenGlow)" opacity=".52"/>
+    <g class="mascot-eyes">
+      <ellipse cx="285" cy="207" rx="10" ry="15" fill="#203326"/>
+      <ellipse cx="354" cy="207" rx="10" ry="15" fill="#203326"/>
+      <circle cx="288" cy="202" r="3.2" fill="#fff"/>
+      <circle cx="357" cy="202" r="3.2" fill="#fff"/>
+    </g>
+    <path d="M293 254c15 16 37 19 55 1" stroke="#375A2E" stroke-linecap="round" stroke-width="7"/>
+    <path d="M362 223c22-17 47-18 74-4 12 6 15 22 4 31-25 20-55 21-82 6-13-8-11-24 4-33Z" fill="url(#beak)" stroke="#C87A2E" stroke-width="5"/>
+    <path d="M368 249c22 7 44 6 63-4" stroke="#B9652B" stroke-linecap="round" stroke-width="4" opacity=".7"/>
+
+    <!-- phone and wings -->
+    <ellipse cx="447" cy="445" rx="98" ry="103" fill="#BDF35C" opacity=".36" filter="url(#softGlow)"/>
+    <path d="M189 426c23-18 51-11 72 11l57 59c11 12 10 29-2 39-12 10-29 9-40-2l-88-75c-11-9-10-23 1-32Z" fill="#B8E675" stroke="#629A3E" stroke-width="7"/>
+    <path d="M426 423c-20-19-47-17-69 3l-56 51c-12 11-13 28-2 39 11 11 29 12 40 2l88-64c12-9 11-22-1-31Z" fill="#9CD45A" stroke="#629A3E" stroke-width="7"/>
+    <rect x="351" y="348" width="127" height="198" rx="24" fill="url(#phone)" stroke="#E0F7B6" stroke-width="7" transform="rotate(-8 351 348)"/>
+    <rect x="365" y="369" width="98" height="156" rx="14" fill="url(#screen)" transform="rotate(-8 365 369)"/>
+    <path d="m408 418 8 13 15-4-9 12 9 12-15-4-8 13-1-16-15-5 15-5 1-16Z" fill="#F8FFE5" opacity=".9"/>
+    <rect x="398" y="357" width="28" height="4" rx="2" fill="#A7B7A0" transform="rotate(-8 398 357)"/>
+    <circle cx="420" cy="535" r="4" fill="#A7B7A0"/>
+  </g>
+
+  <g class="mascot-status">
+    <rect x="30" y="93" width="189" height="66" rx="20" fill="#fff" fill-opacity=".9" stroke="#D5E9BE" stroke-width="2"/>
+    <circle cx="58" cy="126" r="11" fill="#B9E842"/>
+    <path d="m53 126 4 4 7-9" stroke="#31532B" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    <text x="80" y="120" fill="#55733E" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">RELOOP CARE</text>
+    <text x="80" y="140" fill="#203326" font-family="Arial,sans-serif" font-size="13" font-weight="700">Device check ready</text>
+  </g>
+
+  <style>
+    .mascot-float{transform-box:fill-box;transform-origin:center;animation:mascot-bob 3.8s ease-in-out infinite}
+    .mascot-eyes{transform-box:fill-box;transform-origin:center;animation:mascot-blink 5.4s ease-in-out infinite}
+    .mascot-status{transform-box:fill-box;transform-origin:top left;animation:status-float 4.8s ease-in-out infinite}
+    @keyframes mascot-bob{0%,100%{transform:translateY(0) rotate(-.4deg)}50%{transform:translateY(-9px) rotate(.4deg)}}
+    @keyframes mascot-blink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
+    @keyframes status-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    @media(prefers-reduced-motion:reduce){.mascot-float,.mascot-eyes,.mascot-status{animation:none}}
+  </style>
+</svg>
