@@ -372,6 +372,8 @@ html[dir="rtl"] .admin-dashboard .admin-chart-legend{justify-content:flex-start}
 .admin-image-field{display:grid;gap:8px}
 .admin-image-field-label{font-size:14px;font-weight:700}
 .admin-image-field-body{display:flex;flex-wrap:wrap;align-items:center;gap:14px;border:1px solid #e4e4e7;border-radius:14px;background:#fafafa;padding:12px}
+.admin-image-field-body[data-listing-image-preview-list]{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));align-items:stretch;gap:10px}
+.admin-image-field-body[data-listing-image-preview-list] .admin-image-preview{width:100%;height:auto;aspect-ratio:4/3}
 .admin-image-preview{display:block;width:min(260px,100%);height:145px;flex:none;overflow:hidden;border:1px solid #e4e4e7;border-radius:11px;background:#f4f4f5;object-fit:cover}
 .admin-image-preview-empty{display:grid;place-content:center;gap:6px;color:#71717a;font-size:12px;text-align:center}
 .admin-image-preview-empty .material-symbols-outlined{font-size:26px}
@@ -381,6 +383,31 @@ html[dir="rtl"] .admin-dashboard .admin-chart-legend{justify-content:flex-start}
 .admin-image-upload input{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0}
 .admin-image-help{color:#71717a;font-size:12px}
 @media(max-width:560px){.admin-image-field-body{align-items:stretch;flex-direction:column}.admin-image-preview{width:100%;height:auto;aspect-ratio:16/9}.admin-image-upload{justify-content:center}}
+
+/* Product detail gallery and compact lower-price recommendation cards. */
+.product-detail-layout{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
+.product-gallery-stage{aspect-ratio:4/3}
+.product-gallery-thumbnails{grid-template-columns:repeat(4,minmax(0,1fr))}
+.product-alt-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),22rem));justify-content:start}
+.product-alt-card{display:flex;flex-direction:column;min-width:0}
+.product-alt-stage{width:100%;aspect-ratio:4/3;flex:none}
+.product-alt-stage>img{height:100%;width:100%;object-fit:cover}
+.product-alt-info{display:flex;min-width:0;flex:1;flex-direction:column}
+.product-alt-footer{margin-top:auto}
+.product-purchase-steps{grid-template-columns:minmax(0,1fr)}
+.product-purchase-steps>li{min-width:0}
+.product-trust-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.product-trust-grid>div{border-radius:1rem}
+.product-gallery-stage.bg-gradient-to-br{background-image:linear-gradient(135deg,#f4f8eb,#e8eee4)}
+.product-alt-title,.product-alt-description{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.product-alt-title{-webkit-line-clamp:2}
+.product-alt-description{-webkit-line-clamp:2}
+.text-\[\#18251f\]{color:#18251f}.text-\[\#1b2b22\]{color:#1b2b22}.text-\[\#1b3326\]{color:#1b3326}.text-\[\#315238\]{color:#315238}.text-\[\#34523a\]{color:#34523a}.text-\[\#365738\]{color:#365738}.text-\[\#547340\]{color:#547340}.text-\[\#66843f\]{color:#66843f}.text-\[\#6b8b55\]{color:#6b8b55}.text-\[\#6c8a40\]{color:#6c8a40}.text-\[\#78905f\]{color:#78905f}
+.bg-\[\#17231e\]{background-color:#17231e}.bg-\[\#f3f5f1\]{background-color:#f3f5f1}.bg-\[\#f6f9f0\]{background-color:#f6f9f0}.hover\:bg-\[\#2b4435\]:hover{background-color:#2b4435}.hover\:text-\[\#1b3326\]:hover{color:#1b3326}
+@media(max-width:1023px){.product-detail-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:639px){.product-gallery-stage{aspect-ratio:1/1}}
+@media(min-width:640px){.product-gallery-thumbnails{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:639px){.product-alt-grid{grid-template-columns:minmax(0,22rem)}}
 
 /* Keep the activity card aligned with the category card and enlarge the donut. */
 .admin-dashboard .admin-dashboard-activity-grid{align-items:stretch}

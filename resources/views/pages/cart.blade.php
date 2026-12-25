@@ -44,7 +44,7 @@
                         @endif
                         <div class="min-w-0 flex-1">
                             <h2 class="truncate font-bold">{{ $product->localized_name }}</h2>
-                            <p class="mt-0.5 truncate text-xs text-zinc-500">{{ __('ui.listed_by') }} {{ $product->seller?->display_name ?? 'RELOOP' }}</p>
+                            <p class="mt-0.5 truncate text-xs text-zinc-500">{{ __('ui.listed_by_reloop') }}</p>
                             <div class="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-zinc-600">
                                 <span>{{ __('ui.listing_price') }}</span>
                                 <strong class="text-sm text-gray-900">{{ number_format($product->price,2) }} {{ __('ui.jod') }}</strong>

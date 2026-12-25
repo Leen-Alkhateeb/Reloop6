@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Models\Product;
 use App\Models\ProductComment;
+use App\Models\ProductImage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -21,7 +22,7 @@ class AdminListingController extends AdminApiController
         ]);
 
         $products = Product::query()
-            ->with(['seller:id,name', 'category:id,name_en,name_ar', 'primaryImage'])
+            ->with(['seller:id,name', 'category:id,name_en,name_ar', 'primaryImage', 'images'])
             ->withCount(['orders'])
             ->when($term, function ($query, string $term): void {
                 $query->where(function ($query) use ($term): void {
@@ -51,15 +52,17 @@ class AdminListingController extends AdminApiController
     {
         $data = $request->validate($this->rules(creating: true));
         $photo = $data['photo'] ?? null;
-        unset($data['photo']);
+        $photos = $data['photos'] ?? [];
+        unset($data['photo'], $data['photos']);
         $product = Product::create($data);
         if ($photo) {
             $this->replacePrimaryImage($product, $photo->store('products', 'public'));
         }
+        $this->appendImages($product, $photos);
         $this->audit('listing.created', $product, $data);
 
         return response()->json([
-            'data' => $this->serialize($product->load(['seller:id,name', 'category:id,name_en,name_ar', 'primaryImage'])
+            'data' => $this->serialize($product->load(['seller:id,name', 'category:id,name_en,name_ar', 'primaryImage', 'images'])
                 ->loadCount('orders')),
             'message' => __('admin.listing_saved'),
         ], 201);
@@ -68,7 +71,7 @@ class AdminListingController extends AdminApiController
     public function show(Product $product): JsonResponse
     {
         return response()->json([
-            'data' => $this->serialize($product->load(['seller:id,name', 'category:id,name_en,name_ar', 'primaryImage'])
+            'data' => $this->serialize($product->load(['seller:id,name', 'category:id,name_en,name_ar', 'primaryImage', 'images'])
                 ->loadCount('orders')),
         ]);
     }
@@ -77,17 +80,19 @@ class AdminListingController extends AdminApiController
     {
         $data = $request->validate($this->rules($product));
         $photo = $data['photo'] ?? null;
-        unset($data['photo']);
+        $photos = $data['photos'] ?? [];
+        unset($data['photo'], $data['photos']);
         $before = $product->only(array_keys($data));
         $product->update($data);
         if ($photo) {
             $this->replacePrimaryImage($product, $photo->store('products', 'public'));
         }
+        $this->appendImages($product, $photos);
         $this->audit('listing.updated', $product, ['before' => $before, 'after' => $data]);
 
         return response()->json([
             'data' => $this->serialize($product->refresh()
-                ->load(['seller:id,name', 'category:id,name_en,name_ar', 'primaryImage'])
+                ->load(['seller:id,name', 'category:id,name_en,name_ar', 'primaryImage', 'images'])
                 ->loadCount('orders')),
             'message' => __('admin.listing_updated'),
         ]);
@@ -131,7 +136,24 @@ class AdminListingController extends AdminApiController
             'stock' => [$creating ? 'required' : 'sometimes', 'integer', 'min:0', 'max:1000000'],
             'status' => [$creating ? 'required' : 'sometimes', Rule::in(['draft', 'available', 'sold_out'])],
             'photo' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'photos' => ['sometimes', 'array', 'max:8'],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ];
+    }
+
+    private function appendImages(Product $product, array $photos): void
+    {
+        $currentMax = $product->images()->max('sort_order');
+        $nextOrder = $currentMax === null ? 0 : (int) $currentMax + 1;
+        $hasImages = $product->images()->exists();
+        foreach ($photos as $photo) {
+            $product->images()->create([
+                'path' => $photo->store('products', 'public'),
+                'is_primary' => ! $hasImages,
+                'sort_order' => $nextOrder++,
+            ]);
+            $hasImages = true;
+        }
     }
 
     private function replacePrimaryImage(Product $product, string $newPath): void
@@ -179,6 +201,11 @@ class AdminListingController extends AdminApiController
             'grade' => $product->grade,
             'condition' => $product->condition,
             'primary_image_url' => $product->primaryImage?->url,
+            'images' => $product->images->map(fn (ProductImage $image): array => [
+                'id' => $image->id,
+                'url' => $image->url,
+                'is_primary' => $image->is_primary,
+            ])->values(),
             'stock' => $product->stock,
             'status' => $product->status,
             'orders_count' => $product->orders_count ?? 0,

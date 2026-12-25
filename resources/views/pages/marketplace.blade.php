@@ -108,7 +108,7 @@
                         <p class="marketplace-product-category">{{ $product->category?->localized_name ?? __('ui.marketplace') }}</p>
                         <h3><a href="{{ route('marketplace.product', $product) }}">{{ $product->localized_name }}</a></h3>
                         <p class="marketplace-card-description">{{ $marketplaceCardCopy[$product->name_en] ?? $product->localized_description }}</p>
-                        <p class="marketplace-seller"><span class="material-symbols-outlined" aria-hidden="true">person</span>{{ ($marketplaceAdmin ?: $product->seller)?->display_name ?? __('ui.seller') }}</p>
+                        <p class="marketplace-seller"><span class="material-symbols-outlined" aria-hidden="true">storefront</span>{{ __('ui.listed_by_reloop') }}</p>
                         <div class="marketplace-product-bottom">
                             <strong>{{ number_format($product->price, 2) }} <small>{{ __('ui.jod') }}</small></strong>
                             <div class="marketplace-card-actions">

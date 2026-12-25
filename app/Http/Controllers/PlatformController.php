@@ -73,7 +73,26 @@ class PlatformController extends Controller
     {
         abort_if(!$product->status || $product->status==='draft',404);
         $product->load(['category','images','seller.profile','comments.user.profile','comments.replies.user.profile']);
-        return view('pages.product-show',['product'=>$product]);
+        $lowerPricedProducts = Product::available()
+            ->with(['category', 'primaryImage'])
+            ->where('id', '!=', $product->id)
+            ->where('price', '<', $product->price)
+            ->when($product->category_id, fn ($query) => $query->where('category_id', $product->category_id))
+            ->orderByDesc('price')
+            ->take(4)
+            ->get();
+
+        if ($lowerPricedProducts->isEmpty()) {
+            $lowerPricedProducts = Product::available()
+                ->with(['category', 'primaryImage'])
+                ->where('id', '!=', $product->id)
+                ->where('price', '<', $product->price)
+                ->orderByDesc('price')
+                ->take(4)
+                ->get();
+        }
+
+        return view('pages.product-show', ['product' => $product, 'lowerPricedProducts' => $lowerPricedProducts]);
     }
 
     public function rewards(): View

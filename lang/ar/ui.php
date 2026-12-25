@@ -462,6 +462,7 @@ return [
     'level_platinum' => 'بلاتيني',
     'no_description' => 'لم تتم إضافة وصف.',
     'listed_by' => 'أضافه',
+    'listed_by_reloop' => 'أضافته إدارة RELOOP',
     'your_listing' => 'هذا إعلانك.',
     'reset_link_help' => 'أدخل عنوان البريد الإلكتروني المرتبط بحسابك وسنرسل إليك رابطًا لإعادة تعيين كلمة المرور.',
     'new_password' => 'كلمة المرور الجديدة',

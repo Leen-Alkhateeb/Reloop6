@@ -196,14 +196,14 @@ if (root && configElement) {
             { name: 'name_en', label: labels.english_name, type: 'text', required: true },
             { name: 'name_ar', label: labels.arabic_name, type: 'text', required: true },
             { name: 'slug', label: labels.slug, type: 'text', required: true },
-            { name: 'description', label: labels.description, type: 'textarea' },
-            { name: 'description_ar', label: labels.arabic_description, type: 'textarea' },
+            { name: 'description', label: labels.listing_description, type: 'textarea', help: labels.listing_description_hint },
+            { name: 'description_ar', label: labels.listing_description_ar, type: 'textarea', help: labels.listing_description_hint },
             { name: 'price', label: labels.price, type: 'number', min: 0, step: '0.01', required: true },
             { name: 'grade', label: labels.grade, type: 'grade', required: true },
             { name: 'condition', label: labels.condition, type: 'product-condition', required: true },
             { name: 'stock', label: labels.stock, type: 'number', min: 0, required: true },
             { name: 'status', label: labels.status, type: 'listing-status', required: true },
-            { name: 'photo', label: labels.primary_image, type: 'image' },
+            { name: 'photos', label: labels.primary_image, type: 'images' },
         ];
         if (kind === 'hubs') return [
             { name: 'name', label: labels.name, type: 'text', required: true },
@@ -251,13 +251,14 @@ if (root && configElement) {
             return `<label class="flex items-center gap-2 rounded-xl border border-zinc-200 p-3 text-sm font-semibold"><input id="${id}" type="checkbox" name="${field.name}" ${value ? 'checked' : ''}>${label}</label>`;
         }
         if (field.type === 'textarea') {
-            return `<label class="block text-sm font-semibold sm:col-span-2" for="${id}">${label}<textarea id="${id}" name="${field.name}" rows="3" class="mt-1 w-full rounded-xl border-zinc-300">${escapeHtml(value)}</textarea></label>`;
+            return `<label class="block text-sm font-semibold sm:col-span-2" for="${id}">${label}<textarea id="${id}" name="${field.name}" rows="3" class="mt-1 w-full rounded-xl border-zinc-300">${escapeHtml(value)}</textarea>${field.help ? `<span class="mt-1 block text-xs font-normal text-zinc-500">${escapeHtml(field.help)}</span>` : ''}</label>`;
         }
-        if (field.type === 'image') {
-            const preview = item?.primary_image_url
-                ? `<img src="${escapeHtml(item.primary_image_url)}" alt="${escapeHtml(item.localized_name || labels.listing_devices)}" class="admin-image-preview" data-listing-image-preview>`
-                : `<div class="admin-image-preview admin-image-preview-empty" data-listing-image-placeholder><span class="material-symbols-outlined" aria-hidden="true">image</span><span>${escapeHtml(labels.no_image)}</span></div>`;
-            return `<div class="admin-image-field sm:col-span-2"><span class="admin-image-field-label">${label}</span><div class="admin-image-field-body">${preview}<label class="admin-image-upload"><span class="material-symbols-outlined" aria-hidden="true">upload</span><span>${escapeHtml(labels.choose_image)}</span><input id="${id}" type="file" name="${field.name}" accept="image/jpeg,image/png,image/webp" data-listing-image-upload></label></div><p class="admin-image-help">${escapeHtml(labels.image_requirements)}</p></div>`;
+        if (field.type === 'images') {
+            const images = item?.images?.length ? item.images : (item?.primary_image_url ? [{ url: item.primary_image_url }] : []);
+            const previews = images.length
+                ? images.map((image) => `<img src="${escapeHtml(image.url)}" alt="${escapeHtml(item?.localized_name || labels.listing_devices)}" class="admin-image-preview">`).join('')
+                : `<div class="admin-image-preview admin-image-preview-empty"><span class="material-symbols-outlined" aria-hidden="true">image</span><span>${escapeHtml(labels.no_image)}</span></div>`;
+            return `<div class="admin-image-field sm:col-span-2"><span class="admin-image-field-label">${label}</span><div class="admin-image-field-body" data-listing-image-saved-list>${previews}</div><p class="admin-image-help">${escapeHtml(labels.listing_images_saved.replace(':count', String(images.length)))}</p><div class="admin-image-field-body" data-listing-image-new-list hidden></div><label class="admin-image-upload"><span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span><span>${escapeHtml(labels.choose_image)}</span><input id="${id}" type="file" name="${field.name}[]" accept="image/jpeg,image/png,image/webp" multiple data-listing-image-upload></label><p class="admin-image-help" data-listing-image-help>${escapeHtml(labels.image_requirements)} · ${escapeHtml(labels.listing_images_hint)}</p></div>`;
         }
         if (['category', 'grade', 'product-condition', 'listing-status'].includes(field.type)) {
             return `<label class="block text-sm font-semibold" for="${id}">${label}<select id="${id}" name="${field.name}" ${field.required ? 'required' : ''} class="mt-1 w-full rounded-xl border-zinc-300">${selectOptions(field, item)}</select></label>`;
@@ -285,8 +286,9 @@ if (root && configElement) {
         try {
             if (moduleName === 'listings') await loadCategoryOptions();
             const schema = fieldSchema(moduleName);
-            const previousPreviewUrl = form.querySelector('[data-listing-image-upload]')?.dataset.previewUrl;
-            if (previousPreviewUrl) URL.revokeObjectURL(previousPreviewUrl);
+            form.querySelectorAll('[data-listing-image-upload]').forEach((input) => {
+                (input.dataset.previewUrls || '').split('|').filter(Boolean).forEach((url) => URL.revokeObjectURL(url));
+            });
             form.dataset.itemId = item?.id ?? '';
             form.querySelector('[data-admin-dialog-title]').textContent = item ? labels.edit : labels.create;
             form.querySelector('[data-admin-form-errors]').textContent = '';
@@ -295,25 +297,25 @@ if (root && configElement) {
                 .join('');
             const imageInput = form.querySelector('[data-listing-image-upload]');
             dialog.addEventListener('close', () => {
-                const previewUrl = imageInput?.dataset.previewUrl;
-                if (previewUrl) URL.revokeObjectURL(previewUrl);
+                (imageInput?.dataset.previewUrls || '').split('|').filter(Boolean).forEach((url) => URL.revokeObjectURL(url));
             }, { once: true });
             imageInput?.addEventListener('change', () => {
-                const file = imageInput.files?.[0];
-                if (!file) return;
-                const previousUrl = imageInput.dataset.previewUrl;
-                if (previousUrl) URL.revokeObjectURL(previousUrl);
-                const previewUrl = URL.createObjectURL(file);
-                imageInput.dataset.previewUrl = previewUrl;
-                let preview = form.querySelector('[data-listing-image-preview]');
-                if (!preview) {
-                    preview = document.createElement('img');
-                    preview.className = 'admin-image-preview';
-                    preview.dataset.listingImagePreview = '';
-                    form.querySelector('[data-listing-image-placeholder]')?.replaceWith(preview);
-                }
-                preview.src = previewUrl;
-                preview.alt = file.name;
+                const previewList = form.querySelector('[data-listing-image-new-list]');
+                if (!previewList || !imageInput.files?.length) return;
+                const previousFiles = imageInput._queuedPhotos || [];
+                const fileKey = (file) => `${file.name}:${file.size}:${file.lastModified}`;
+                const seen = new Set(previousFiles.map(fileKey));
+                const additions = [...imageInput.files].filter((file) => !seen.has(fileKey(file)));
+                const combined = [...previousFiles, ...additions];
+                const exceededLimit = combined.length > 8;
+                imageInput._queuedPhotos = combined.slice(0, 8);
+                (imageInput.dataset.previewUrls || '').split('|').filter(Boolean).forEach((url) => URL.revokeObjectURL(url));
+                const urls = imageInput._queuedPhotos.map((file) => URL.createObjectURL(file));
+                imageInput.dataset.previewUrls = urls.join('|');
+                previewList.hidden = urls.length === 0;
+                previewList.innerHTML = urls.map((url, index) => `<img src="${url}" alt="${escapeHtml(imageInput._queuedPhotos[index].name)}" class="admin-image-preview">`).join('');
+                const help = form.querySelector('[data-listing-image-help]');
+                if (help) help.textContent = `${labels.image_requirements} · ${(exceededLimit ? labels.listing_images_limit : labels.listing_images_selected).replace(':count', String(urls.length))}`;
             });
             dialog.showModal();
         } catch (error) {
@@ -326,7 +328,7 @@ if (root && configElement) {
         const schema = fieldSchema(moduleName).filter((field) => !field.createOnly || !id);
         const body = {};
         schema.forEach((field) => {
-            if (field.type === 'image') return;
+            if (field.type === 'images') return;
             const input = form.elements.namedItem(field.name);
             if (!input) return;
             if (field.type === 'checkbox') {
@@ -345,12 +347,12 @@ if (root && configElement) {
         button.textContent = labels.saving;
         errors.textContent = '';
         try {
-            const photo = form.elements.namedItem('photo')?.files?.[0];
+            const photos = form.querySelector('[data-listing-image-upload]')?._queuedPhotos || [];
             let payload;
-            if (moduleName === 'listings' && photo) {
+            if (moduleName === 'listings' && photos?.length) {
                 const formData = new FormData();
                 Object.entries(body).forEach(([name, value]) => formData.append(name, value === true ? '1' : value === false ? '0' : String(value ?? '')));
-                formData.append('photo', photo);
+                photos.forEach((photo) => formData.append('photos[]', photo));
                 if (id) formData.append('_method', 'PATCH');
                 payload = await request(url, 'POST', formData);
             } else {

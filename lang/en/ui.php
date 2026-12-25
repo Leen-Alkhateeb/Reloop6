@@ -462,6 +462,7 @@ return [
     'level_platinum' => 'Platinum',
     'no_description' => 'No description provided.',
     'listed_by' => 'Listed by',
+    'listed_by_reloop' => 'Listed by RELOOP Administrator',
     'your_listing' => 'This is your listing.',
     'reset_link_help' => 'Enter the email address associated with your account and we’ll send you a password reset link.',
     'new_password' => 'New password',
