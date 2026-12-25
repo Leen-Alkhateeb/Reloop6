@@ -47,6 +47,10 @@ if (document.querySelector('[data-community-comment-form]')) {
     import('./features/community-comments.js');
 }
 
+if (document.querySelector('[data-friend-request-form]')) {
+    import('./features/community-friends.js');
+}
+
 if (document.querySelector('[data-safety-commission-form], [data-safety-ban-form]')) {
     import('./features/admin-community-safety.js');
 }

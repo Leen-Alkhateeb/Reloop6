@@ -46,8 +46,11 @@
     @unless(request()->routeIs('admin.*'))
     <link rel="stylesheet" href="{{ asset('css/fx.css') }}?v={{ filemtime(public_path('css/fx.css')) }}">
     <script src="{{ asset('js/fx.js') }}?v={{ filemtime(public_path('js/fx.js')) }}" defer></script>
+    <link rel="stylesheet" href="{{ asset('css/assistant-chat.css') }}?v={{ filemtime(public_path('css/assistant-chat.css')) }}">
+    <script src="{{ asset('js/assistant-chat.js') }}?v={{ filemtime(public_path('js/assistant-chat.js')) }}" defer></script>
     @endunless
     <link rel="stylesheet" href="{{ asset('css/responsive.css') }}?v={{ filemtime(public_path('css/responsive.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/legal.css') }}?v={{ filemtime(public_path('css/legal.css')) }}">
 </head>
 <body class="bg-surface text-gray-900 font-body antialiased {{ request()->routeIs('admin.*') && auth()->user()?->isAdmin() ? (request()->routeIs('admin.dashboard') ? 'admin-area admin-dashboard' : 'admin-area') : '' }}">
 @php($loginWelcome = session()->pull('login_welcome'))
@@ -195,6 +198,10 @@
     @yield('content')
 </main>
 
+@unless(request()->routeIs('admin.*'))
+    @include('components.reloop-assistant')
+@endunless
+
 <footer class="reloop-footer" >
     <div class="reloop-footer-glow" aria-hidden="true"></div>
     <div class="mx-auto max-w-7xl px-4 lg:px-6">
@@ -226,6 +233,8 @@
                 <a href="{{ route('about') }}">{{ __('ui.our_mission') }}</a>
                 <a href="{{ route('community') }}">{{ __('ui.community') }}</a>
                 <a href="{{ route('support') }}">{{ __('ui.support_link') }}</a>
+                <a href="{{ route('privacy') }}">{{ app()->isLocale('ar') ? 'سياسة الخصوصية' : 'Privacy policy' }}</a>
+                <a href="{{ route('terms') }}">{{ app()->isLocale('ar') ? 'الشروط والأحكام' : 'Terms & conditions' }}</a>
             </nav>
             <div class="footer-v2-signature"><span class="material-symbols-outlined" aria-hidden="true">autorenew</span><p>{{ __('ui.keep_tech_moving') }}</p></div>
         </div>

@@ -37,9 +37,8 @@
 @media(max-width:640px){.rl-shelf{grid-template-columns:1fr;gap:14px}.rl-shelf .marketplace-product-card{min-height:0;border-radius:19px}.rl-shelf .marketplace-image-shell{aspect-ratio:16/10}.rl-shelf .marketplace-product-info{min-height:260px;padding:1.05rem}.rl-shelf .marketplace-product-info h3{font-size:1.2rem}.rl-shelf .marketplace-product-category{font-size:.62rem}.rl-shelf .marketplace-product-bottom strong{font-size:1.2rem}.rl-shelf .marketplace-card-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.rl-shelf .marketplace-card-arrow,.rl-shelf .marketplace-add-cart{min-height:42px;padding:.58rem .35rem;font-size:.68rem}}
 
 .instant-repair-stage{width:min(55%,34rem)}
-.instant-repair-van-art{--car-drive-x:160%;width:min(100%,31rem);max-height:100%;filter:drop-shadow(0 30px 27px #263c2b4d) drop-shadow(0 0 20px #a9e34848);transform:perspective(1050px) rotateY(-10deg) rotateX(1deg);transform-origin:center bottom;will-change:transform;animation:instant-repair-drive-in 8s cubic-bezier(.52,.04,.24,.98) infinite}
-html[dir="rtl"] .instant-repair-van-art{--car-drive-x:-160%}
-@keyframes instant-repair-drive-in{0%,8%,68%,100%{transform:perspective(1050px) rotateY(-10deg) rotateX(1deg) translate3d(0,0,0) scale(1)}23%,38%{transform:perspective(1050px) rotateY(-10deg) rotateX(1deg) translate3d(var(--car-drive-x),-8px,0) scale(.98)}54%{transform:perspective(1050px) rotateY(-10deg) rotateX(1deg) translate3d(0,0,0) scale(1)}}
+.instant-repair-van-art{width:min(100%,32rem);max-height:100%;filter:drop-shadow(0 25px 24px #263c2b35) drop-shadow(0 0 20px #a9e34838);transform-origin:center bottom;will-change:transform;animation:instant-repair-bus-settle 8.5s ease-in-out infinite}
+@keyframes instant-repair-bus-settle{0%,12%,84%,100%{transform:translateY(0) scale(1)}17%,78%{transform:translateY(-3px) scale(1.01)}43%,53%{transform:translateY(1px) scale(.985)}}
 @media(max-width:1000px) and (min-width:761px){.instant-repair-stage{width:min(50%,28rem)}.instant-repair-van-art{width:min(100%,28rem)}.instant-repair-copy{max-width:52%}}
 @media(max-width:760px){.instant-repair-copy{max-width:100%}.instant-repair-stage{width:100%}.instant-repair-van-art{width:min(100%,23rem);max-height:none}}
 

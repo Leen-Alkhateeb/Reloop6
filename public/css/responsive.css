@@ -1,4 +1,5 @@
 /* Small-screen layout corrections shared by the public site and admin area. */
+html, body { max-width: 100%; overflow-x: clip; }
 @media (max-width: 760px) {
   html, body { max-width: 100%; }
   body { min-width: 320px; overflow-x: clip; }
@@ -184,3 +185,9 @@ html[data-theme="dark"] .site-mobile-utility-link {
   color: #eef2f7 !important;
 }
 html[data-theme="dark"] .site-mobile-utility-link .material-symbols-outlined { color: #b9e842 !important; }
+
+/* The home CTA should meet the footer cleanly and use the site's heading face. */
+.home-final-cta .hero-primary { font-family: 'Alexandria', sans-serif !important; font-weight: 700; }
+body:has(.home-final-cta) .home-impact-section > div { padding-top: clamp(2.5rem, 4vw, 3.5rem) !important; padding-bottom: clamp(1.25rem, 2vw, 1.75rem) !important; }
+body:has(.home-final-cta) .home-final-cta > div { gap: 1.25rem !important; padding-top: clamp(2rem, 3.5vw, 2.8rem) !important; padding-bottom: clamp(2rem, 3.5vw, 2.8rem) !important; }
+body:has(.home-final-cta) .reloop-footer { margin-top: 0 !important; }

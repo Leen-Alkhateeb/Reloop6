@@ -13,11 +13,11 @@
 #reloop-page-content h1{animation:fx-title 1s cubic-bezier(.2,.8,.2,1) both}
 @keyframes fx-title{from{clip-path:inset(0 0 100% 0);translate:0 40px}to{clip-path:inset(-20% 0 -20% 0);translate:0}}
 
-.ink{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#051713;pointer-events:none;animation:ink-out .8s 3.3s cubic-bezier(.7,0,.2,1) forwards}
+.ink{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#051713;pointer-events:none;will-change:transform;animation:ink-out .85s 3.3s cubic-bezier(.72,0,.22,1) forwards}
 .ink svg{width:min(78vw,680px);overflow:visible}
 .ink path{fill:none;stroke:#c5f04a;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 14px #c5f04a88);animation:ink 2.8s .2s cubic-bezier(.45,.05,.4,1) forwards}
 @keyframes ink{to{stroke-dashoffset:0}}
-@keyframes ink-out{to{clip-path:inset(0 0 100% 0);visibility:hidden}}
+@keyframes ink-out{to{transform:translateY(-100%);visibility:hidden}}
 
 .nova{position:relative;height:calc(100svh - 64px);min-height:640px;overflow:hidden;background:#04140f;color:#fff}
 .nova-photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;scale:1.25;filter:saturate(.6);transition:opacity 1.4s,scale 6s linear}
@@ -26,18 +26,12 @@
 .nova-copy{position:absolute;z-index:2;inset-block:0;inset-inline-start:6vw;width:min(46vw,640px);display:flex;flex-direction:column;justify-content:center;gap:1.4rem;pointer-events:none}
 .nova h1{font-size:clamp(2.6rem,6.4vw,6.4rem);font-weight:800;line-height:1.15}
 .nova h1 span{display:block}.nova h1 span+span{color:#c5f04a}
+.nova h1 [data-home-hero-line]{transition:opacity .28s ease,transform .28s ease}
+.nova h1 [data-home-hero-line].is-changing{opacity:0;transform:translateY(.16em)}
 .nova p{font-size:1.15rem;max-width:44ch;color:#cfe0da}
 .nova a{pointer-events:auto;align-self:flex-start;background:#c5f04a;color:#06261f;font-weight:700;padding:1rem 2rem;border-radius:999px;box-shadow:0 0 50px #c5f04a55}
-html[data-theme="light"] .nova{background:radial-gradient(ellipse at 78% 50%,#e5f2d1 0%,transparent 46%),linear-gradient(120deg,#fbfcf8,#f0f6e7 62%,#e6f0d7);color:#203326}
-html[data-theme="light"] .nova-photos img{filter:saturate(.72) brightness(1.08)}
-html[data-theme="light"] .nova-photos img.on{opacity:.13}
-html[data-theme="light"] .nova h1 span+span{color:#5c861f}
-html[data-theme="light"] .nova p{color:#53664f}
-html[data-theme="light"] .nova a{background:#b9e842;color:#203326;box-shadow:0 12px 28px #526f3026}
-html[data-theme="light"] .ink{background:#f4f8ec}
-html[data-theme="light"] .ink path{stroke:#78a91f;filter:drop-shadow(0 0 12px #9fcb4b66)}
 .kinetic{overflow:hidden;background:#c5f04a;color:#06261f;direction:ltr}
 .kinetic p{white-space:nowrap;width:max-content;font-size:clamp(3rem,9vw,8rem);font-weight:800;line-height:1.5;translate:var(--k,0) 0}
 @media(max-width:800px){.nova-copy{inset:auto 6vw 2rem;width:auto;gap:.9rem}}
 
-@media(prefers-reduced-motion:reduce){.ink{display:none}#reloop-page-content h1{animation:none}@view-transition{navigation:none}}
+@media(prefers-reduced-motion:reduce){.ink{display:none}#reloop-page-content h1{animation:none}.nova h1 [data-home-hero-line]{transition:none}@view-transition{navigation:none}}

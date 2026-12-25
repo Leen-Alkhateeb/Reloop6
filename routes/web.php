@@ -10,6 +10,7 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\AdminFeatureController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\SupportController;
+use App\Http\Controllers\AssistantChatController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Route;
 
@@ -29,8 +30,11 @@ Route::get('/about', [PlatformController::class, 'about'])->name('about');
 Route::view('/instant-repair', 'pages.instant-repair')->name('instant-repair');
 Route::view('/support', 'pages.support')->name('support');
 Route::post('/support', [SupportController::class, 'store'])->middleware('throttle:5,1')->name('support.send');
+Route::view('/privacy', 'pages.legal', ['document' => 'privacy'])->name('privacy');
+Route::view('/terms', 'pages.legal', ['document' => 'terms'])->name('terms');
 Route::get('/community', [PlatformController::class, 'community'])->name('community');
 Route::get('/members/{user}', [PlatformController::class, 'member'])->name('community.member');
+Route::post('/assistant/chat', AssistantChatController::class)->middleware('throttle:15,1')->name('assistant.chat');
 Route::post('/preferences', [PreferenceController::class, 'update'])->name('preferences.update');
 
 /*

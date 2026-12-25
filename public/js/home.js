@@ -20,6 +20,33 @@
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const heroStage = document.getElementById('hero-stage');
 
+    const rotatingTitle = document.querySelector('[data-home-hero-title]');
+    const phraseData = document.querySelector('[data-home-hero-phrases]');
+    const firstTitleLine = rotatingTitle?.querySelector('[data-home-hero-line="first"]');
+    const secondTitleLine = rotatingTitle?.querySelector('[data-home-hero-line="second"]');
+    if (rotatingTitle && phraseData && firstTitleLine && secondTitleLine) {
+        try {
+            const phrases = JSON.parse(phraseData.textContent);
+            if (Array.isArray(phrases) && phrases.length > 1) {
+                let phraseIndex = 0;
+                window.setInterval(() => {
+                    if (document.hidden) return;
+                    firstTitleLine.classList.add('is-changing');
+                    secondTitleLine.classList.add('is-changing');
+                    window.setTimeout(() => {
+                        phraseIndex = (phraseIndex + 1) % phrases.length;
+                        firstTitleLine.textContent = phrases[phraseIndex][0];
+                        secondTitleLine.textContent = phrases[phraseIndex][1];
+                        firstTitleLine.classList.remove('is-changing');
+                        secondTitleLine.classList.remove('is-changing');
+                    }, 280);
+                }, 4200);
+            }
+        } catch (error) {
+            console.warn('Hero phrases could not be loaded.', error);
+        }
+    }
+
     // تبديل صور الهيرو صورةً بعد صورة.
     if (heroStage && !reduceMotion) {
         const layers = [...heroStage.querySelectorAll('[data-hero-layer]')];

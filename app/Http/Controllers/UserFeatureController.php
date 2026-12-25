@@ -686,6 +686,13 @@ class UserFeatureController extends Controller
         $secondId = max(auth()->id(), (int) $d['recipient_id']);
         Conversation::firstOrCreate(['user_one_id' => $firstId, 'user_two_id' => $secondId]);
         \App\Models\User::find($d['recipient_id'])->notify(new \App\Notifications\FriendRequestNotification($f));
+        if ($r->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'message' => __('ui.friend_request_sent'),
+                'recipient_id' => (int) $d['recipient_id'],
+            ]);
+        }
         return back()->with('status',__('ui.friend_request_sent'));
     }
     public function friendshipUpdate(Request $r,Friendship $friendship)

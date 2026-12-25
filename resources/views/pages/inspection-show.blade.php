@@ -1,5 +1,8 @@
 @extends('layouts.app')
 @section('title',__('ui.inspection_details').' '.$submission->id)
+@push('head')
+<link rel="stylesheet" href="{{ asset('css/inspection-show.css') }}?v={{ filemtime(public_path('css/inspection-show.css')) }}">
+@endpush
 @section('content')
 @php
     $analysis = $submission->aiAnalysis;
@@ -8,6 +11,9 @@
     $specifications = $submission->specifications ? json_decode($submission->specifications, true) : null;
     if (!is_array($specifications)) $specifications = $submission->specifications;
 @endphp
+@if(!$isAdmin)
+  @include('pages.partials.inspection-show-user')
+@else
 <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
   <a href="{{ route('inspect') }}" class="inline-flex items-center gap-2 text-sm font-bold text-gray-700 transition hover:text-lime-700"><span class="material-symbols-outlined">arrow_back</span>{{ __('ui.ai_studio') }}</a>
   <div class="mt-5 flex flex-wrap items-start justify-between gap-4">
@@ -136,6 +142,7 @@
     </article>
   </div>
 </section>
+@endif
 @if(!$isAdmin && $submission->user_id === auth()->id() && $submission->canBeDeletedByOwner())
   @include('components.inspection-delete-confirmation')
 @endif

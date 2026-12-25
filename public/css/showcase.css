@@ -165,9 +165,6 @@ html[data-theme="dark"] .reviews-community .review-comment-form input{color:#edf
 .marketplace-page .marketplace-browse-link{min-height:2.8rem;margin-top:.65rem;gap:.6rem;border-radius:.8rem;padding:.38rem .48rem .38rem .9rem;font-size:.85rem}
 .marketplace-page .marketplace-browse-link .material-symbols-outlined{width:1.9rem;height:1.9rem;border-radius:.6rem;font-size:1rem}
 .device-heading-row h2,.journey-heading h2{font-family:'Satisfy','Segoe Script','Brush Script MT',cursive!important;font-size:clamp(3rem,5.3vw,5rem)!important;font-weight:400!important;line-height:1.08!important;letter-spacing:0!important}
-#home-impact-title,.home-final-cta h2{font-family:'Satisfy','Segoe Script','Brush Script MT',cursive!important;font-weight:400!important;line-height:1.08!important;letter-spacing:0!important}
-#home-impact-title{font-size:clamp(2.8rem,5vw,4.8rem)!important}
-.home-final-cta h2{font-size:clamp(2.55rem,4.3vw,4.1rem)!important}
 @media(max-width:1000px){.marketplace-page .marketplace-hero-art .art-laptop{inset-inline-end:13%!important;width:8rem!important;height:5.5rem!important}}
 @media(max-width:700px){.marketplace-page .marketplace-hero-art .art-laptop{top:calc(50% + 3rem)!important;inset-inline-end:13%!important;width:6.5rem!important;height:4.5rem!important}.marketplace-page .marketplace-hero-meta{min-height:2.7rem}.marketplace-page .marketplace-count-number{font-size:1.4rem}.marketplace-page .marketplace-browse-link{min-height:2.65rem;font-size:.8rem}.marketplace-page .marketplace-browse-link .material-symbols-outlined{width:1.75rem;height:1.75rem}}
 @media(prefers-reduced-motion:reduce){.marketplace-page .marketplace-browse-link,.marketplace-page .marketplace-browse-link .material-symbols-outlined{transition:none!important}.marketplace-page .marketplace-browse-link:hover{transform:none}}
@@ -184,3 +181,40 @@ html[data-theme="dark"] .reviews-community .review-comment-form input{color:#edf
 .cine-orbit{translate:calc(var(--mx,0)*40px) calc(var(--my,0)*40px);transition:translate .4s ease-out;box-shadow:0 30px 80px #000a}
 .t1 h1{animation:rl-wipe 1.2s 2.8s cubic-bezier(.7,0,.2,1) backwards}
 @media (prefers-reduced-motion:reduce){.intro,.cine-ring{display:none}}
+
+/* Keep each community card's footer controls on one shared action row. */
+.reviews-community .review-tile-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:.35rem;min-height:2.85rem}
+.reviews-community .review-tile-actions>form{display:flex;flex:0 1 auto;min-width:0;margin:0}
+.reviews-community .review-profile-link,.reviews-community .review-friend-action,.reviews-community .review-tile-actions .review-delete{flex:0 1 auto;min-width:0;min-height:2.15rem;gap:.25rem;padding:.4rem .55rem;font-size:.64rem;line-height:1.1;white-space:nowrap}
+.reviews-community .review-profile-link .material-symbols-outlined,.reviews-community .review-friend-action .material-symbols-outlined{flex:none;font-size:.88rem}
+.reviews-community .review-friend-state{min-width:0;flex:1 1 auto;overflow:hidden;font-size:.58rem;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){.reviews-community .review-tile-actions{flex-wrap:wrap}.reviews-community .review-profile-link,.reviews-community .review-friend-action,.reviews-community .review-tile-actions .review-delete{font-size:.68rem}}
+
+/* Larger community cards with readable text and a deliberate footer. */
+.reviews-community .reviews-card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
+.reviews-community .review-tile{min-height:570px;border-radius:1.3rem}
+.reviews-community .review-tile-product{height:225px}
+.reviews-community .review-tile-body{padding:1.3rem 1.35rem 1.2rem}
+.reviews-community .review-author-row{gap:.8rem}
+.reviews-community .review-author-copy>a{font-size:1rem}
+.reviews-community .review-author-copy time{font-size:.75rem}
+.reviews-community .review-service-tag{padding:.42rem .7rem;font-size:.73rem}
+.reviews-community .review-post-comment-label{margin-top:.9rem;font-size:.78rem}
+.reviews-community .review-tile-quote{min-height:4.6rem;margin:.45rem 0 .7rem;font-size:1rem!important;line-height:1.62!important;-webkit-line-clamp:3}
+.reviews-community .review-comments{margin-top:.65rem;padding:.7rem .8rem}
+.reviews-community .review-comments>summary{min-height:2rem;font-size:.86rem}
+.reviews-community .review-comments>summary .material-symbols-outlined:first-child{width:2rem;height:2rem;font-size:1.1rem}
+.reviews-community .review-tile-actions{min-height:3.25rem;gap:.45rem;margin-top:auto;padding-top:.8rem}
+.reviews-community .review-profile-link,.reviews-community .review-friend-action,.reviews-community .review-tile-actions .review-delete{min-height:2.55rem;gap:.4rem;padding:.55rem .75rem;font-size:.78rem}
+.reviews-community .review-friend-state{display:inline-flex;align-items:center;gap:.32rem;flex:0 1 auto;min-height:2.4rem;border:1px solid #d8e8c8;border-radius:999px;background:#f3f9e9;padding:.48rem .7rem;color:#567240!important;font-size:.72rem;font-weight:750;line-height:1.15;white-space:nowrap}
+.reviews-community .review-friend-state .material-symbols-outlined{font-size:1rem}
+.reviews-community .review-friend-state.is-sent{border-color:#d2e7ad;background:#edf7dc;color:#45672d!important}
+.reviews-community .review-friend-state.is-pending{border-color:#e4dfbd;background:#faf7e8;color:#78652c!important}
+.reviews-community .review-tile-actions form[data-friend-request-form]{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem}
+.reviews-community .review-friend-action.is-loading{opacity:.7;cursor:wait}
+.reviews-community .review-friend-action.is-sent,.reviews-community .review-friend-action:disabled{border-color:#d2e7ad;background:#edf7dc;color:#45672d!important;cursor:default}
+.reviews-community .review-friend-feedback{flex-basis:100%;color:#a52b2b!important;font-size:.72rem;line-height:1.35}
+.reviews-community .review-friend-feedback[hidden]{display:none}
+.reviews-community .review-tile-actions form.has-error{flex-wrap:wrap}
+@media(max-width:1100px){.reviews-community .reviews-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.reviews-community .review-tile{min-height:550px}.reviews-community .review-tile-product{height:210px}}
+@media(max-width:640px){.reviews-community .reviews-card-grid{grid-template-columns:minmax(0,1fr);gap:.9rem}.reviews-community .review-tile{min-height:0}.reviews-community .review-tile-product{height:auto;aspect-ratio:16/9}.reviews-community .review-tile-body{padding:1rem}.reviews-community .review-tile-quote{min-height:0;font-size:.98rem!important}.reviews-community .review-tile-actions{flex-wrap:wrap}.reviews-community .review-friend-state{font-size:.7rem}}

@@ -14,7 +14,7 @@
             </div>
         </div>
         <div class="instant-repair-visual instant-repair-stage">
-            <img class="instant-repair-van-art" src="{{ asset('images/instant-repair/reloop-service-car-clean.svg') }}?v={{ filemtime(public_path('images/instant-repair/reloop-service-car-clean.svg')) }}" alt="{{ $arabic ? 'سيارة RELOOP المتنقلة للصيانة' : 'RELOOP mobile repair car' }}" width="760" height="500" fetchpriority="high" decoding="async">
+            <img class="instant-repair-van-art" src="{{ asset('images/instant-repair/reloop-service-bus.svg') }}?v={{ filemtime(public_path('images/instant-repair/reloop-service-bus.svg')) }}" alt="{{ $arabic ? 'باص RELOOP المتنقل للصيانة' : 'RELOOP mobile repair bus' }}" width="760" height="500" fetchpriority="high" decoding="async">
         </div>
     </section>
     <section class="instant-repair-benefits" aria-label="{{ $arabic ? 'مميزات الصيانة' : 'Repair service benefits' }}">

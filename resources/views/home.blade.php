@@ -13,7 +13,8 @@
   <div class="nova-photos" aria-hidden="true">@foreach(['phone','laptop','headphones','camera'] as $d)<img src="{{ asset("images/devices/$d.jpg") }}" alt="">@endforeach</div>
   <canvas aria-hidden="true"></canvas>
   <div class="nova-copy">
-    <h1><span>{{ __('ui.old_tech') }}</span><span>{{ __('ui.new_value') }}</span></h1>
+    <h1 data-home-hero-title aria-live="off"><span data-home-hero-line="first">{{ __('ui.old_tech') }}</span><span data-home-hero-line="second">{{ __('ui.new_value') }}</span></h1>
+    <script type="application/json" data-home-hero-phrases>@json(config('home.hero_phrases.'.app()->getLocale()))</script>
     <p>{{ __('ui.home_intro') }}</p>
     <a href="{{ auth()->check() ? route('dashboard') : route('register') }}">{{ auth()->check() ? __('ui.check_device') : __('ui.start_recycling') }}</a>
   </div>
