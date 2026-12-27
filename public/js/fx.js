@@ -76,14 +76,32 @@ const startPhotoRotation = () => {
   if (!still && !rotationTimer) rotationTimer = setInterval(() => { if (live) { step++; next(); } }, 4200);
 };
 if (introActive) {
-  const finishIntro = event => {
-    if (event.target !== introSplash || event.animationName !== 'ink-out') return;
-    introSplash.removeEventListener('animationend', finishIntro);
+  let introFinished = false;
+  const finishIntro = () => {
+    if (introFinished) return;
+    introFinished = true;
+    introSplash.removeEventListener('animationend', onIntroAnimationEnd);
+    removeEventListener('wheel', skipIntro);
+    removeEventListener('touchmove', skipIntro);
+    removeEventListener('keydown', skipIntroOnKey);
     hero.classList.remove('is-intro-covered');
     assistant?.classList.remove('is-intro-hidden');
     startPhotoRotation();
   };
-  introSplash.addEventListener('animationend', finishIntro);
+  const onIntroAnimationEnd = event => {
+    if (event.target === introSplash && event.animationName === 'ink-out') finishIntro();
+  };
+  const skipIntro = () => {
+    finishIntro();
+    introSplash.remove();
+  };
+  const skipIntroOnKey = event => {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(event.key)) skipIntro();
+  };
+  introSplash.addEventListener('animationend', onIntroAnimationEnd);
+  addEventListener('wheel', skipIntro, { passive: true, once: true });
+  addEventListener('touchmove', skipIntro, { passive: true, once: true });
+  addEventListener('keydown', skipIntroOnKey);
 } else {
   startPhotoRotation();
 }

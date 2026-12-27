@@ -10,8 +10,8 @@
 
 .ink{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#051713;pointer-events:none;will-change:transform;animation:ink-out .85s 3.3s cubic-bezier(.72,0,.22,1) forwards}
 .ink svg{width:min(78vw,680px);overflow:visible}
-.ink path{fill:none;stroke:#c5f04a;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 14px #c5f04a88);animation:ink 2.8s .2s cubic-bezier(.45,.05,.4,1) forwards}
-@keyframes ink{to{stroke-dashoffset:0}}
+.ink path{fill:none;stroke:#c5f04a;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:-1;filter:drop-shadow(0 0 14px #c5f04a88);animation:ink-reverse 2.8s .2s cubic-bezier(.45,.05,.4,1) forwards}
+@keyframes ink-reverse{from{stroke-dashoffset:-1}to{stroke-dashoffset:0}}
 @keyframes ink-out{to{transform:translateY(-100%);visibility:hidden}}
 
 .nova{position:relative;height:calc(100svh - 64px);min-height:640px;overflow:hidden;background:#04140f;color:#fff}

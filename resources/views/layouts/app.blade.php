@@ -10,7 +10,7 @@
         [__('ui.eco_wallet'), route('rewards'), 'rewards'],
         [__('ui.drop_off_hubs'), route('locations'), 'locations'],
         [__('ui.about'), route('about'), 'about'],
-        [__('ui.community'), route('community'), 'community'],
+        [__('ui.forums'), route('community'), 'community'],
     ];
 @endphp
 <html lang="{{ str_replace('_', '-', $currentLocale) }}" dir="{{ $currentLocale === 'ar' ? 'rtl' : 'ltr' }}" data-theme="{{ $currentTheme }}">
@@ -63,7 +63,7 @@
 @endif
 
 <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-zinc-200">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-4 {{ request()->routeIs('inspect', 'admin.*') ? 'max-[480px]:gap-2 max-[480px]:px-3' : '' }}">
+    <div class="site-header-inner max-w-7xl mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-4 {{ request()->routeIs('inspect', 'admin.*') ? 'max-[480px]:gap-2 max-[480px]:px-3' : '' }}">
 
         {{-- Brand --}}
         <a href="{{ route('home') }}" class="brand-lockup" aria-label="{{ __('ui.brand_home') }}">
@@ -71,13 +71,11 @@
         </a>
 
         {{-- Desktop nav --}}
-        <nav class="hidden lg:flex items-center gap-1 p-1 rounded-full bg-zinc-100 border border-zinc-200">
+        <nav class="site-main-nav hidden lg:flex" aria-label="Primary navigation">
             @foreach ($links as [$label, $href])
-                <a href="{{ $href }}"
-                   class="px-3.5 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-colors
-                          {{ url()->current() === $href ? 'bg-gray-900 text-white' : 'text-zinc-600 hover:bg-white' }}">
-                    {{ $label }}
-                </a>
+                <div class="site-nav-item">
+                    <a href="{{ $href }}" @class(['is-current' => url()->current() === $href])>{{ $label }}</a>
+                </div>
             @endforeach
         </nav>
 
@@ -119,7 +117,7 @@
                             <a role="menuitem" href="{{ route('user.profile.edit') }}" class="profile-menu-item"><span class="material-symbols-outlined">person</span><span>{{ __('ui.view_profile') }}</span></a>
                             <a role="menuitem" href="{{ route('user.wallet') }}" class="profile-menu-item"><span class="material-symbols-outlined">account_balance_wallet</span><span>{{ __('ui.eco_wallet') }} · {{ number_format(auth()->user()->profile?->points_balance ?? 0) }} {{ __('ui.points_short') }}</span></a>
                             <a role="menuitem" href="{{ route('user.orders') }}" class="profile-menu-item"><span class="material-symbols-outlined">receipt_long</span><span>{{ __('ui.my_orders') }}</span></a>
-                            <a role="menuitem" href="{{ route('community') }}" class="profile-menu-item"><span class="material-symbols-outlined">groups</span><span>{{ __('ui.community') }}</span></a>
+                            <a role="menuitem" href="{{ route('community') }}" class="profile-menu-item"><span class="material-symbols-outlined">groups</span><span>{{ __('ui.forums') }}</span></a>
                             <a role="menuitem" href="{{ route('user.notifications') }}" class="profile-menu-item"><span class="material-symbols-outlined">notifications</span><span>{{ __('ui.notifications') }}</span></a>
                         @elseif(auth()->user()->role === 'admin')
                             <a role="menuitem" href="{{ route('admin.dashboard') }}" class="profile-menu-item"><span class="material-symbols-outlined">admin_panel_settings</span><span>{{ __('ui.admin_dashboard') }}</span></a>
@@ -231,7 +229,7 @@
                 <h3>{{ __('ui.get_involved') }}</h3>
                 <a href="{{ route('locations') }}">{{ __('ui.drop_off_hubs') }}</a>
                 <a href="{{ route('about') }}">{{ __('ui.our_mission') }}</a>
-                <a href="{{ route('community') }}">{{ __('ui.community') }}</a>
+                <a href="{{ route('community') }}">{{ __('ui.forums') }}</a>
                 <a href="{{ route('support') }}">{{ __('ui.support_link') }}</a>
                 <a href="{{ route('privacy') }}">{{ app()->isLocale('ar') ? 'سياسة الخصوصية' : 'Privacy policy' }}</a>
                 <a href="{{ route('terms') }}">{{ app()->isLocale('ar') ? 'الشروط والأحكام' : 'Terms & conditions' }}</a>

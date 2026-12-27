@@ -20,6 +20,7 @@ return [
     'drop_off_hubs' => 'مراكز التسليم',
     'about' => 'عن RELOOP',
     'community' => 'المجتمع',
+    'forums' => 'المنتديات',
     'community_intro' => 'تجارب حقيقية من أشخاص يمنحون الهواتف الجيدة حياة ثانية.',
     'community_topic_rule' => 'هواتف · بيع · شراء',
     'community_feed' => 'أهل المجتمع',

@@ -20,6 +20,7 @@ return [
     'drop_off_hubs' => 'Drop-Off Hubs',
     'about' => 'About',
     'community' => 'Community',
+    'forums' => 'Forums',
     'community_intro' => 'Real stories from people giving good phones a second life.',
     'community_topic_rule' => 'Phones · Buying · Selling',
     'community_feed' => 'The community',
