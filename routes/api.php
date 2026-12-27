@@ -21,6 +21,8 @@ Route::middleware(['web', 'auth', 'active', 'verified', 'role:admin'])
         Route::apiResource('categories', AdminCategoryController::class);
         Route::apiResource('listings', AdminListingController::class)
             ->parameters(['listings' => 'product']);
+        Route::delete('/listings/{product}/images/{image}', [AdminListingController::class, 'destroyImage'])
+            ->name('listings.images.destroy');
         Route::apiResource('hubs', AdminHubController::class);
         Route::apiResource('rewards', AdminRewardController::class);
 

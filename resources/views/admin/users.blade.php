@@ -1,20 +1,19 @@
 @extends('layouts.app')
 @section('title', __('admin.users_roles'))
 @section('content')
-<section class="admin-workspace-page admin-page mx-auto max-w-7xl px-4 py-8 sm:py-12" data-admin-module="users">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div><span class="section-kicker">{{ __('admin.control') }}</span><h1 class="mt-2 text-3xl font-bold sm:text-4xl">{{ __('admin.users_roles') }}</h1></div>
-        <button type="button" class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-950" data-wallet-adjustment-open>{{ __('admin.record_wallet_adjustment') }}</button>
+<section class="admin-workspace-page admin-users-page admin-page mx-auto max-w-7xl px-4 py-8 sm:py-12" data-admin-module="users">
+    <div class="admin-users-heading">
+        <div><span class="section-kicker">{{ __('admin.control') }}</span><h1>{{ __('admin.users_roles') }}</h1><p>{{ __('admin.user_admin_fields_notice') }}</p></div>
+        <button type="button" class="admin-wallet-adjustment-open" data-wallet-adjustment-open><span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>{{ __('admin.record_wallet_adjustment') }}</button>
     </div>
-    <p class="mt-2 text-sm text-zinc-600">{{ __('admin.user_admin_fields_notice') }}</p>
-    <div class="mt-6 grid gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_12rem_12rem_auto]">
+    <div class="admin-users-toolbar mt-6 grid gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_12rem_12rem_auto]">
         <input type="search" name="q" placeholder="{{ __('admin.search') }}" aria-label="{{ __('admin.search') }}" data-admin-search>
         <select name="role" aria-label="{{ __('admin.role') }}" data-admin-filter="role"><option value="all">{{ __('admin.all') }}</option><option value="user">{{ __('admin.role_user') }}</option><option value="technician">{{ __('admin.role_technician') }}</option><option value="admin">{{ __('admin.role_admin') }}</option></select>
         <select name="active" aria-label="{{ __('admin.account_status') }}" data-admin-filter="active"><option value="all">{{ __('admin.all_statuses') }}</option><option value="1">{{ __('admin.active') }}</option><option value="0">{{ __('admin.inactive') }}</option></select>
         <button type="button" class="rounded-xl border border-zinc-300 px-4 py-2 font-semibold" data-admin-search-button>{{ __('admin.filter') }}</button>
     </div>
     <div class="mt-3" data-admin-message role="status" aria-live="polite"></div>
-    <div class="mt-5 grid gap-4 sm:grid-cols-2" data-admin-results aria-busy="true"></div>
+    <div class="admin-users-grid" data-admin-results aria-busy="true"></div>
     <nav class="mt-5 flex items-center justify-between gap-3" data-admin-pagination aria-label="{{ __('admin.pagination') }}"></nav>
     <dialog class="w-[calc(100%-2rem)] max-w-xl rounded-2xl border border-zinc-200 p-0 shadow-2xl backdrop:bg-black/50" data-wallet-adjustment-dialog>
         <form class="space-y-4 p-5 sm:p-7" data-wallet-adjustment-form>

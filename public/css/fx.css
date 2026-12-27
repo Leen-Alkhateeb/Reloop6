@@ -1,8 +1,3 @@
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:fx-out .35s both}
-::view-transition-new(root){animation:fx-in .6s cubic-bezier(.2,.8,.2,1) both}
-@keyframes fx-out{to{opacity:0;transform:scale(.96)}}
-@keyframes fx-in{from{clip-path:circle(0 at 50% 40%)}to{clip-path:circle(150% at 50% 40%)}}
 .rl-logo .leaf{fill:#8fbf22;stroke:none}
 /* prev/next hidden: lists load on scroll */
 [data-lazy-pagination]:not(.show-pages) nav{height:1px;overflow:hidden;visibility:hidden}
@@ -22,7 +17,8 @@
 .nova{position:relative;height:calc(100svh - 64px);min-height:640px;overflow:hidden;background:#04140f;color:#fff}
 .nova-photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;scale:1.25;filter:saturate(.6);transition:opacity 1.4s,scale 6s linear}
 .nova-photos img.on{opacity:.22;scale:1}
-.nova canvas{position:absolute;inset:0;width:100%;height:100%}
+.nova canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity .18s ease}
+.nova.is-intro-covered canvas{visibility:hidden;opacity:0}
 .nova-copy{position:absolute;z-index:2;inset-block:0;inset-inline-start:6vw;width:min(46vw,640px);display:flex;flex-direction:column;justify-content:center;gap:1.4rem;pointer-events:none}
 .nova h1{font-size:clamp(2.6rem,6.4vw,6.4rem);font-weight:800;line-height:1.15}
 .nova h1 span{display:block}.nova h1 span+span{color:#c5f04a}

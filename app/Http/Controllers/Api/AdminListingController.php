@@ -81,9 +81,11 @@ class AdminListingController extends AdminApiController
         $data = $request->validate($this->rules($product));
         $photo = $data['photo'] ?? null;
         $photos = $data['photos'] ?? [];
-        unset($data['photo'], $data['photos']);
+        $imageIdsToDelete = $data['images_to_delete'] ?? [];
+        unset($data['photo'], $data['photos'], $data['images_to_delete']);
         $before = $product->only(array_keys($data));
         $product->update($data);
+        $this->deleteImages($product, $imageIdsToDelete);
         if ($photo) {
             $this->replacePrimaryImage($product, $photo->store('products', 'public'));
         }
@@ -95,6 +97,19 @@ class AdminListingController extends AdminApiController
                 ->load(['seller:id,name', 'category:id,name_en,name_ar', 'primaryImage', 'images'])
                 ->loadCount('orders')),
             'message' => __('admin.listing_updated'),
+        ]);
+    }
+
+    public function destroyImage(Product $product, ProductImage $image): JsonResponse
+    {
+        abort_unless($image->product_id === $product->id, 404);
+        $this->deleteImages($product, [$image->id]);
+
+        return response()->json([
+            'data' => $this->serialize($product->refresh()
+                ->load(['seller:id,name', 'category:id,name_en,name_ar', 'primaryImage', 'images'])
+                ->loadCount('orders')),
+            'message' => __('admin.listing_image_deleted'),
         ]);
     }
 
@@ -138,7 +153,35 @@ class AdminListingController extends AdminApiController
             'photo' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'photos' => ['sometimes', 'array', 'max:8'],
             'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'images_to_delete' => ['sometimes', 'array', 'max:8'],
+            'images_to_delete.*' => ['integer', 'distinct'],
         ];
+    }
+
+    private function deleteImages(Product $product, array $imageIds): void
+    {
+        if ($imageIds === []) {
+            return;
+        }
+
+        $images = $product->images()->whereIn('id', $imageIds)->get();
+        $images->each(fn (ProductImage $image) => $image->delete());
+
+        foreach ($images as $image) {
+            if (
+                ! filter_var($image->path, FILTER_VALIDATE_URL)
+                && ! str_starts_with($image->path, 'images/')
+                && ! str_starts_with($image->path, '/images/')
+                && Storage::disk('public')->exists($image->path)
+            ) {
+                Storage::disk('public')->delete($image->path);
+            }
+        }
+
+        $remaining = $product->images()->orderBy('sort_order')->orderBy('id')->get();
+        if ($remaining->isNotEmpty() && ! $remaining->contains(fn (ProductImage $image) => $image->is_primary)) {
+            $remaining->first()->update(['is_primary' => true]);
+        }
     }
 
     private function appendImages(Product $product, array $photos): void

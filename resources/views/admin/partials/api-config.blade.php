@@ -84,6 +84,8 @@
             'listing_description_hint' => __('admin.listing_description_hint'),
             'no_image' => __('admin.no_image'),
             'choose_image' => __('admin.choose_image'),
+            'remove_image' => __('admin.remove_image'),
+            'primary_photo' => __('admin.primary_photo'),
             'image_requirements' => __('admin.image_requirements'),
             'listing_images_hint' => __('admin.listing_images_hint'),
             'listing_images_selected' => __('admin.listing_images_selected'),

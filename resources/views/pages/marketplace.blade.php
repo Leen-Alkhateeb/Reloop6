@@ -2,6 +2,7 @@
 @section('title', __('ui.marketplace'))
 @push('head')
 <link rel="stylesheet" href="{{ asset('css/showcase.css') }}?v={{ filemtime(public_path('css/showcase.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/marketplace-cards.css') }}?v={{ filemtime(public_path('css/marketplace-cards.css')) }}">
 @endpush
 @section('content')
 @php($marketplaceEmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to='.rawurlencode(config('app.support_email')).'&su='.rawurlencode(app()->isLocale('ar') ? 'استفسار عن بيع جهاز' : 'Device sale inquiry'))
@@ -12,8 +13,10 @@
         <div class="marketplace-hero-copy">
             <h1>{{ __('ui.marketplace') }}</h1>
             <p class="marketplace-hero-intro">{{ __('ui.marketplace_intro') }}</p>
-            <div class="marketplace-hero-meta"><span class="marketplace-live-dot" aria-hidden="true"></span><strong class="marketplace-count-number">{{ number_format($products?->total() ?? 0) }}</strong><span class="marketplace-count-label">{{ __('ui.available_devices_label') }}</span></div>
-            <a href="#marketplace-listings" class="marketplace-browse-link">{{ __('ui.browse_devices') }} <span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span></a>
+            <div class="marketplace-hero-actions">
+                <div class="marketplace-hero-meta"><span class="marketplace-live-dot" aria-hidden="true"></span><strong class="marketplace-count-number">{{ number_format($products?->total() ?? 0) }}</strong><span class="marketplace-count-label">{{ __('ui.available_devices_label') }}</span></div>
+                <a href="#marketplace-listings" class="marketplace-browse-link"><span>{{ __('ui.browse_devices') }}</span><span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span></a>
+            </div>
         </div>
         <div class="marketplace-hero-art" aria-hidden="true">
             <div class="marketplace-art-orbit orbit-one"></div>
@@ -90,6 +93,7 @@
         ])
         <div class="rl-shelf" data-lazy-list="marketplace" aria-busy="false">
             @foreach($products as $product)
+                @php($productOutOfStock = $product->status === 'sold_out' || $product->stock < 1)
                 <x-reveal-on-scroll as="article" class="marketplace-product-card" style="animation-delay: {{ min($loop->index, 8) * 45 }}ms">
                     <div class="marketplace-image-shell" data-marketplace-image data-error-label="{{ __('ui.image_unavailable') }}">
                         @if($product->primaryImage)
@@ -103,14 +107,15 @@
                             <a class="marketplace-image-link marketplace-image-empty" href="{{ route('marketplace.product', $product) }}" aria-label="{{ $product->localized_name }}"><span class="material-symbols-outlined" aria-hidden="true">devices</span></a>
                         @endif
                         <span class="marketplace-condition">{{ __('ui.condition_'.$product->condition) }}</span>
+                        @if($productOutOfStock)<span class="marketplace-out-of-stock"><span class="material-symbols-outlined" aria-hidden="true">remove_shopping_cart</span>{{ __('ui.listing_out_of_stock') }}</span>@endif
                     </div>
                     <div class="marketplace-product-info">
-                        <p class="marketplace-product-category">{{ $product->category?->localized_name ?? __('ui.marketplace') }}</p>
+                        <p class="marketplace-product-category"><span class="material-symbols-outlined" aria-hidden="true">devices</span>{{ $product->category?->localized_name ?? __('ui.marketplace') }}</p>
                         <h3><a href="{{ route('marketplace.product', $product) }}">{{ $product->localized_name }}</a></h3>
                         <p class="marketplace-card-description">{{ $marketplaceCardCopy[$product->name_en] ?? $product->localized_description }}</p>
-                        <p class="marketplace-seller"><span class="material-symbols-outlined" aria-hidden="true">storefront</span>{{ __('ui.listed_by_reloop') }}</p>
+                        <p class="marketplace-seller"><span class="marketplace-seller-icon material-symbols-outlined" aria-hidden="true">storefront</span><span>{{ __('ui.listed_by_reloop') }}</span></p>
                         <div class="marketplace-product-bottom">
-                            <strong>{{ number_format($product->price, 2) }} <small>{{ __('ui.jod') }}</small></strong>
+                            <div class="marketplace-price-block"><span>{{ __('ui.price') }}</span><strong>{{ number_format($product->price, 2) }} <small>{{ __('ui.jod') }}</small></strong></div>
                             <div class="marketplace-card-actions">
                                 <a class="marketplace-card-arrow" href="{{ route('marketplace.product', $product) }}"><span>{{ __('ui.view_device') }}</span><span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span></a>
                                 @if($canAddToCart && $product->seller_id !== auth()->id() && $product->status === 'available' && $product->stock > 0)

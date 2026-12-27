@@ -36,14 +36,8 @@ if (root && configElement) {
     const { labels, paths } = config;
     const moduleName = root.dataset.adminModule;
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
-    const state = { page: 1, salesPage: 1, categoryOptions: null, items: new Map(), mainLoading: false, salesLoading: false };
-    let adminPagerObserver = null;
-    const observeAdminPager = (selector) => {
-        const pager = root.querySelector(selector);
-        if (!pager || !adminPagerObserver) return;
-        adminPagerObserver.unobserve(pager);
-        if (pager.querySelector('[data-admin-page]:not(:disabled)')) adminPagerObserver.observe(pager);
-    };
+    const state = { page: 1, salesPage: 1, categoryOptions: null, items: new Map() };
+    let dashboardLoading = false;
     const message = root.querySelector('[data-admin-message]');
 
     const shell = root.closest('[data-admin-shell]');
@@ -256,9 +250,9 @@ if (root && configElement) {
         if (field.type === 'images') {
             const images = item?.images?.length ? item.images : (item?.primary_image_url ? [{ url: item.primary_image_url }] : []);
             const previews = images.length
-                ? images.map((image) => `<img src="${escapeHtml(image.url)}" alt="${escapeHtml(item?.localized_name || labels.listing_devices)}" class="admin-image-preview">`).join('')
+                ? images.map((image) => `<figure class="admin-image-tile" data-saved-image="${image.id ?? ''}"><img src="${escapeHtml(image.url)}" alt="${escapeHtml(item?.localized_name || labels.listing_devices)}" class="admin-image-preview"><button type="button" class="admin-image-remove" data-remove-saved-image="${image.id ?? ''}" aria-label="${escapeHtml(labels.remove_image)}"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>${image.is_primary ? `<figcaption>${escapeHtml(labels.primary_photo)}</figcaption>` : ''}</figure>`).join('')
                 : `<div class="admin-image-preview admin-image-preview-empty"><span class="material-symbols-outlined" aria-hidden="true">image</span><span>${escapeHtml(labels.no_image)}</span></div>`;
-            return `<div class="admin-image-field sm:col-span-2"><span class="admin-image-field-label">${label}</span><div class="admin-image-field-body" data-listing-image-saved-list>${previews}</div><p class="admin-image-help">${escapeHtml(labels.listing_images_saved.replace(':count', String(images.length)))}</p><div class="admin-image-field-body" data-listing-image-new-list hidden></div><label class="admin-image-upload"><span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span><span>${escapeHtml(labels.choose_image)}</span><input id="${id}" type="file" name="${field.name}[]" accept="image/jpeg,image/png,image/webp" multiple data-listing-image-upload></label><p class="admin-image-help" data-listing-image-help>${escapeHtml(labels.image_requirements)} · ${escapeHtml(labels.listing_images_hint)}</p></div>`;
+            return `<section class="admin-image-field sm:col-span-2" aria-label="${label}"><div class="admin-image-field-heading"><span class="admin-image-field-label">${label}</span><span class="admin-image-count">${escapeHtml(labels.listing_images_saved.replace(':count', String(images.length)))}</span></div><div class="admin-image-field-body" data-listing-image-saved-list>${previews}</div><div class="admin-image-field-body admin-image-new-list" data-listing-image-new-list hidden></div><label class="admin-image-upload"><span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span><span>${escapeHtml(labels.choose_image)}</span><input id="${id}" type="file" name="${field.name}[]" accept="image/jpeg,image/png,image/webp" multiple data-listing-image-upload></label><p class="admin-image-help" data-listing-image-help>${escapeHtml(labels.image_requirements)} · ${escapeHtml(labels.listing_images_hint)}</p></section>`;
         }
         if (['category', 'grade', 'product-condition', 'listing-status'].includes(field.type)) {
             return `<label class="block text-sm font-semibold" for="${id}">${label}<select id="${id}" name="${field.name}" ${field.required ? 'required' : ''} class="mt-1 w-full rounded-xl border-zinc-300">${selectOptions(field, item)}</select></label>`;
@@ -296,6 +290,10 @@ if (root && configElement) {
                 .map((field) => renderField(field, item, moduleName))
                 .join('');
             const imageInput = form.querySelector('[data-listing-image-upload]');
+            if (imageInput) {
+                imageInput._queuedPhotos = [];
+                imageInput._removedImageIds = new Set();
+            }
             dialog.addEventListener('close', () => {
                 (imageInput?.dataset.previewUrls || '').split('|').filter(Boolean).forEach((url) => URL.revokeObjectURL(url));
             }, { once: true });
@@ -313,9 +311,30 @@ if (root && configElement) {
                 const urls = imageInput._queuedPhotos.map((file) => URL.createObjectURL(file));
                 imageInput.dataset.previewUrls = urls.join('|');
                 previewList.hidden = urls.length === 0;
-                previewList.innerHTML = urls.map((url, index) => `<img src="${url}" alt="${escapeHtml(imageInput._queuedPhotos[index].name)}" class="admin-image-preview">`).join('');
+                previewList.innerHTML = urls.map((url, index) => `<figure class="admin-image-tile"><img src="${url}" alt="${escapeHtml(imageInput._queuedPhotos[index].name)}" class="admin-image-preview"><button type="button" class="admin-image-remove" data-remove-new-image="${index}" aria-label="${escapeHtml(labels.remove_image)}"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></figure>`).join('');
                 const help = form.querySelector('[data-listing-image-help]');
                 if (help) help.textContent = `${labels.image_requirements} · ${(exceededLimit ? labels.listing_images_limit : labels.listing_images_selected).replace(':count', String(urls.length))}`;
+            });
+            form.querySelector('[data-listing-image-saved-list]')?.addEventListener('click', (event) => {
+                const remove = event.target.closest('[data-remove-saved-image]');
+                if (!remove) return;
+                const imageId = remove.dataset.removeSavedImage;
+                imageInput?._removedImageIds.add(imageId);
+                remove.closest('[data-saved-image]')?.remove();
+                const count = form.querySelectorAll('[data-saved-image]').length;
+                const countLabel = form.querySelector('.admin-image-count');
+                if (countLabel) countLabel.textContent = labels.listing_images_saved.replace(':count', String(count));
+            });
+            form.querySelector('[data-listing-image-new-list]')?.addEventListener('click', (event) => {
+                const remove = event.target.closest('[data-remove-new-image]');
+                if (!remove || !imageInput) return;
+                imageInput._queuedPhotos.splice(Number(remove.dataset.removeNewImage), 1);
+                (imageInput.dataset.previewUrls || '').split('|').filter(Boolean).forEach((url) => URL.revokeObjectURL(url));
+                const previewList = form.querySelector('[data-listing-image-new-list]');
+                const urls = imageInput._queuedPhotos.map((file) => URL.createObjectURL(file));
+                imageInput.dataset.previewUrls = urls.join('|');
+                previewList.hidden = urls.length === 0;
+                previewList.innerHTML = urls.map((url, index) => `<figure class="admin-image-tile"><img src="${url}" alt="${escapeHtml(imageInput._queuedPhotos[index].name)}" class="admin-image-preview"><button type="button" class="admin-image-remove" data-remove-new-image="${index}" aria-label="${escapeHtml(labels.remove_image)}"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></figure>`).join('');
             });
             dialog.showModal();
         } catch (error) {
@@ -353,9 +372,11 @@ if (root && configElement) {
                 const formData = new FormData();
                 Object.entries(body).forEach(([name, value]) => formData.append(name, value === true ? '1' : value === false ? '0' : String(value ?? '')));
                 photos.forEach((photo) => formData.append('photos[]', photo));
+                (form.querySelector('[data-listing-image-upload]')?._removedImageIds || []).forEach((imageId) => formData.append('images_to_delete[]', imageId));
                 if (id) formData.append('_method', 'PATCH');
                 payload = await request(url, 'POST', formData);
             } else {
+                if (moduleName === 'listings') body.images_to_delete = [...(form.querySelector('[data-listing-image-upload]')?._removedImageIds || [])];
                 payload = await request(url, id ? 'PATCH' : 'POST', body);
             }
             root.querySelector('[data-admin-dialog]')?.close();
@@ -371,22 +392,64 @@ if (root && configElement) {
         }
     };
 
-    const renderCategories = (items) => items.map((item) => card(
-        `<div class="flex items-start justify-between gap-3"><div class="min-w-0"><h2 class="truncate text-lg font-bold">${escapeHtml(item.localized_name)}</h2><p class="mt-1 text-sm text-zinc-500">${escapeHtml(item.slug)}</p></div><span class="rounded-full px-2.5 py-1 text-xs font-bold ${item.is_active ? 'bg-lime-100 text-lime-900' : 'bg-zinc-100 text-zinc-600'}">${escapeHtml(item.is_active ? labels.active : labels.inactive)}</span></div><p class="mt-4 text-sm text-zinc-600">${escapeHtml(labels.base_points)}: ${item.base_points} · ${escapeHtml(labels.listings)}: ${item.products_count} · ${escapeHtml(labels.inspections)}: ${item.submissions_count}</p><div class="mt-4 flex gap-2">${actionButton('edit', item.id, labels.edit)}${actionButton('delete', item.id, labels.delete, 'text-red-700')}</div>`
-    )).join('');
+    const renderCategories = (items) => items.map((item) => `
+        <article class="admin-category-card">
+          <div class="admin-category-card-top">
+            <span class="admin-category-icon"><span class="material-symbols-outlined" aria-hidden="true">${escapeHtml(item.icon || 'devices')}</span></span>
+            <span class="admin-category-status ${item.is_active ? 'is-active' : 'is-inactive'}"><i aria-hidden="true"></i>${escapeHtml(item.is_active ? labels.active : labels.inactive)}</span>
+          </div>
+          <h2>${escapeHtml(item.localized_name)}</h2>
+          <p class="admin-category-slug">${escapeHtml(item.slug)}</p>
+          <div class="admin-category-stats">
+            <div><span>${escapeHtml(labels.base_points)}</span><strong>${Number(item.base_points || 0)}</strong></div>
+            <div><span>${escapeHtml(labels.listings)}</span><strong>${Number(item.products_count || 0)}</strong></div>
+            <div><span>${escapeHtml(labels.inspections)}</span><strong>${Number(item.submissions_count || 0)}</strong></div>
+          </div>
+          <div class="admin-category-actions">
+            <button type="button" data-admin-action="edit" data-id="${item.id}"><span class="material-symbols-outlined" aria-hidden="true">edit</span>${escapeHtml(labels.edit)}</button>
+            <button type="button" class="is-danger" data-admin-action="delete" data-id="${item.id}"><span class="material-symbols-outlined" aria-hidden="true">delete</span>${escapeHtml(labels.delete)}</button>
+          </div>
+        </article>`).join('');
+    const renderListings = (items) => items.map((item) => `
+        <article class="admin-product-card">
+          <div class="admin-product-card-media">${item.primary_image_url
+            ? `<img src="${escapeHtml(item.primary_image_url)}" alt="${escapeHtml(item.localized_name)}" loading="lazy" decoding="async" class="admin-listing-thumb">`
+            : `<div class="admin-product-card-placeholder"><span class="material-symbols-outlined" aria-hidden="true">devices</span></div>`}
+            <span class="admin-product-status admin-product-status--${escapeHtml(item.status)}">${escapeHtml(localizedStatus(item.status))}</span>
+          </div>
+          <div class="admin-product-card-body">
+            <p class="admin-product-category">${escapeHtml(item.category || labels.category)} <span aria-hidden="true">·</span> ${escapeHtml(item.seller || labels.seller_id + ': —')}</p>
+            <h2>${escapeHtml(item.localized_name)}</h2>
+            <div class="admin-product-price"><span>${escapeHtml(labels.price)}</span><strong>${formatMoney(item.price)} <small>JOD</small></strong></div>
+            <div class="admin-product-facts"><span>${escapeHtml(localizedCondition(item.condition))}</span><span>${escapeHtml(labels.stock)}: ${item.stock}</span><span>${escapeHtml(labels.order)}: ${item.orders_count}</span></div>
+            <div class="admin-product-actions">
+              <button type="button" data-admin-action="edit" data-id="${item.id}"><span class="material-symbols-outlined" aria-hidden="true">edit</span>${escapeHtml(labels.edit)}</button>
+              <button type="button" class="is-danger" data-admin-action="delete" data-id="${item.id}"><span class="material-symbols-outlined" aria-hidden="true">delete</span>${escapeHtml(labels.delete)}</button>
+            </div>
+          </div>
+        </article>`).join('');
 
-    const renderListings = (items) => items.map((item) => card(
-        `${item.primary_image_url ? `<img src="${escapeHtml(item.primary_image_url)}" alt="${escapeHtml(item.localized_name)}" loading="lazy" decoding="async" class="admin-listing-thumb mb-4 w-full rounded-xl bg-zinc-100 object-cover">` : ''}<div class="flex items-start justify-between gap-3"><div class="min-w-0"><h2 class="text-lg font-bold">${escapeHtml(item.localized_name)}</h2><p class="mt-1 text-sm text-zinc-500">${escapeHtml(item.category)} · ${escapeHtml(item.seller || labels.seller_id + ': —')}</p></div><span class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-bold">${escapeHtml(localizedStatus(item.status))}</span></div><p class="mt-4 text-sm text-zinc-600">${escapeHtml(labels.price)}: ${formatMoney(item.price)} JOD · ${escapeHtml(labels.condition)}: ${escapeHtml(localizedCondition(item.condition))} · ${escapeHtml(labels.stock)}: ${item.stock}</p><p class="mt-1 text-xs text-zinc-500">${escapeHtml(labels.order)}: ${item.orders_count}</p><div class="mt-4 flex gap-2">${actionButton('edit', item.id, labels.edit)}${actionButton('delete', item.id, labels.delete, 'text-red-700')}</div>`
-    )).join('');
+    const renderHubs = (items) => items.map((item) => `
+        <article class="admin-hub-card">
+          <div class="admin-hub-card-head">
+            <span class="admin-hub-icon"><span class="material-symbols-outlined" aria-hidden="true">location_on</span></span>
+            <div class="admin-hub-badges"><span class="admin-hub-status ${item.is_active ? 'is-active' : 'is-inactive'}">${escapeHtml(item.is_active ? labels.active : labels.inactive)}</span>${item.is_verified ? `<span class="admin-hub-verified"><span class="material-symbols-outlined" aria-hidden="true">verified</span>${escapeHtml(labels.verified_hub)}</span>` : ''}</div>
+          </div>
+          <h2>${escapeHtml(item.name)}</h2>
+          <div class="admin-hub-detail"><span class="material-symbols-outlined" aria-hidden="true">pin_drop</span><p>${escapeHtml(item.address)}<strong>${escapeHtml(item.city)}</strong></p></div>
+          <div class="admin-hub-hours"><span class="material-symbols-outlined" aria-hidden="true">schedule</span><div><span>${escapeHtml(labels.opening_hours)}</span><strong>${escapeHtml(item.working_hours || '—')}</strong></div></div>
+          ${item.phone ? `<p class="admin-hub-phone"><span class="material-symbols-outlined" aria-hidden="true">call</span>${escapeHtml(item.phone)}</p>` : ''}
+          <div class="admin-hub-actions"><button type="button" data-admin-action="edit" data-id="${item.id}"><span class="material-symbols-outlined" aria-hidden="true">edit</span>${escapeHtml(labels.edit)}</button><button type="button" class="is-danger" data-admin-action="delete" data-id="${item.id}"><span class="material-symbols-outlined" aria-hidden="true">delete</span>${escapeHtml(labels.delete)}</button></div>
+        </article>`).join('');
 
-    const renderHubs = (items) => items.map((item) => card(
-        `<div class="flex items-start justify-between gap-3"><div class="min-w-0"><h2 class="text-lg font-bold">${escapeHtml(item.name)}</h2><p class="mt-1 text-sm text-zinc-600">${escapeHtml(item.address)}, ${escapeHtml(item.city)}</p></div><div class="flex flex-wrap justify-end gap-1"><span class="rounded-full bg-zinc-100 px-2 py-1 text-xs font-semibold">${escapeHtml(item.is_active ? labels.active : labels.inactive)}</span>${item.is_verified ? `<span class="rounded-full bg-lime-100 px-2 py-1 text-xs font-semibold">${escapeHtml(labels.verified_hub)}</span>` : ''}</div></div><p class="mt-4 text-sm text-zinc-600">${escapeHtml(labels.opening_hours)}: ${escapeHtml(item.working_hours || '—')}</p><div class="mt-4 flex gap-2">${actionButton('edit', item.id, labels.edit)}${actionButton('delete', item.id, labels.delete, 'text-red-700')}</div>`
-    )).join('');
-
-    const renderRewards = (items) => items.map((item) => card(
-        `<div class="flex items-start justify-between gap-3"><h2 class="text-lg font-bold">${escapeHtml(item.localized_name)}</h2><span class="rounded-full px-2.5 py-1 text-xs font-bold ${item.is_active ? 'bg-lime-100 text-lime-900' : 'bg-zinc-100 text-zinc-600'}">${escapeHtml(item.is_active ? labels.active : labels.inactive)}</span></div><p class="mt-2 text-sm text-zinc-600">${escapeHtml(item.localized_description || '—')}</p><p class="mt-3 text-sm font-semibold text-lime-800">${escapeHtml(labels.points_cost)}: ${item.points_cost} · ${escapeHtml(labels.stock)}: ${item.stock ?? '∞'}</p><div class="mt-4 flex gap-2">${actionButton('edit', item.id, labels.edit)}${actionButton('delete', item.id, labels.delete, 'text-red-700')}</div>`
-    )).join('');
-
+    const renderRewards = (items) => items.map((item) => `
+        <article class="admin-reward-card">
+          <div class="admin-reward-card-head"><span class="admin-reward-icon"><span class="material-symbols-outlined" aria-hidden="true">redeem</span></span><span class="admin-reward-status ${item.is_active ? 'is-active' : 'is-inactive'}"><i aria-hidden="true"></i>${escapeHtml(item.is_active ? labels.active : labels.inactive)}</span></div>
+          <h2>${escapeHtml(item.localized_name)}</h2>
+          <p class="admin-reward-description">${escapeHtml(item.localized_description || '—')}</p>
+          <div class="admin-reward-value"><span class="material-symbols-outlined" aria-hidden="true">stars</span><div><strong>${Number(item.points_cost || 0)}</strong><span>${escapeHtml(labels.points_cost)}</span></div><div class="admin-reward-stock"><span>${escapeHtml(labels.stock)}</span><strong>${item.stock ?? '∞'}</strong></div></div>
+          <div class="admin-reward-actions"><button type="button" data-admin-action="edit" data-id="${item.id}"><span class="material-symbols-outlined" aria-hidden="true">edit</span>${escapeHtml(labels.edit)}</button><button type="button" class="is-danger" data-admin-action="delete" data-id="${item.id}"><span class="material-symbols-outlined" aria-hidden="true">delete</span>${escapeHtml(labels.delete)}</button></div>
+        </article>`).join('');
     const renderInspections = (items) => items.map((item) => {
         const ai = item.ai_analysis;
         const completed = Number(item.points_awarded) > 0;
@@ -436,10 +499,19 @@ if (root && configElement) {
         </article>`;
     }).join('');
 
-    const renderUsers = (items) => items.map((item) => card(
-        `<div class="flex items-start justify-between gap-3"><div class="flex min-w-0 items-center gap-3"><span class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-gray-900 text-sm font-bold text-lime-300">${item.avatar_url ? `<img src="${escapeHtml(item.avatar_url)}" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover">` : escapeHtml(String(item.name || '?').slice(0, 1).toUpperCase())}</span><div class="min-w-0"><h2 class="truncate text-lg font-bold">${escapeHtml(item.name)}</h2><p class="truncate text-sm text-zinc-600">${escapeHtml(item.email)}</p></div></div><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${item.is_active ? 'bg-lime-100 text-lime-900' : 'bg-zinc-100 text-zinc-600'}">${escapeHtml(item.is_active ? labels.active : labels.inactive)}</span></div><div class="mt-4 flex flex-wrap items-end gap-2"><label class="text-sm font-semibold">${escapeHtml(labels.role)}<select class="mt-1 block rounded-lg border-zinc-300" data-user-role="${item.id}">${Object.entries(labels.roles).map(([value, name]) => `<option value="${value}" ${item.role === value ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('')}</select></label><button type="button" class="rounded-lg border px-3 py-2 text-sm font-semibold" data-user-save-role="${item.id}">${escapeHtml(labels.save)}</button><button type="button" class="rounded-lg border px-3 py-2 text-sm font-semibold" data-user-toggle-active="${item.id}">${escapeHtml(item.is_active ? labels.deactivate : labels.activate)}</button></div>`
-    )).join('');
-
+    const renderUsers = (items) => items.map((item) => `
+        <article class="admin-user-card">
+          <div class="admin-user-profile">
+            <span class="admin-user-avatar">${item.avatar_url ? `<img src="${escapeHtml(item.avatar_url)}" alt="" loading="lazy" decoding="async">` : escapeHtml(String(item.name || '?').slice(0, 1).toUpperCase())}</span>
+            <div class="admin-user-identity"><h2>${escapeHtml(item.name)}</h2><p>${escapeHtml(item.email)}</p></div>
+            <span class="admin-user-status ${item.is_active ? 'is-active' : 'is-inactive'}"><i aria-hidden="true"></i>${escapeHtml(item.is_active ? labels.active : labels.inactive)}</span>
+          </div>
+          <div class="admin-user-controls">
+            <label>${escapeHtml(labels.role)}<select data-user-role="${item.id}">${Object.entries(labels.roles).map(([value, name]) => `<option value="${value}" ${item.role === value ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('')}</select></label>
+            <button type="button" class="admin-user-save-role" data-user-save-role="${item.id}" aria-label="${escapeHtml(labels.save)}"><span class="material-symbols-outlined" aria-hidden="true">save</span>${escapeHtml(labels.save)}</button>
+            <button type="button" class="admin-user-toggle ${item.is_active ? 'is-deactivate' : 'is-activate'}" data-user-toggle-active="${item.id}"><span class="material-symbols-outlined" aria-hidden="true">${item.is_active ? 'person_off' : 'person_check'}</span>${escapeHtml(item.is_active ? labels.deactivate : labels.activate)}</button>
+          </div>
+        </article>`).join('');
     const renderOrders = (items) => items.map((item) => {
         const status = item.status === 'pending' && item.approved_at ? labels.order_approved : localizedStatus(item.status);
         const statusClass = item.status === 'pending' && item.approved_at ? 'is-approved' : `is-${item.status || 'pending'}`;
@@ -523,14 +595,25 @@ if (root && configElement) {
 
     const renderReports = (items) => items.map((item) => {
         const reporter = item.reporter_email
-            ? `${escapeHtml(item.reporter || '—')} · <a href="mailto:${encodeURIComponent(item.reporter_email)}" class="font-medium text-lime-800 underline">${escapeHtml(item.reporter_email)}</a>`
+            ? `${escapeHtml(item.reporter || '—')} <a href="mailto:${encodeURIComponent(item.reporter_email)}">${escapeHtml(item.reporter_email)}</a>`
             : escapeHtml(item.reporter || '—');
-
-        return card(
-            `<div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><p class="text-sm font-bold">${reporter} · ${escapeHtml(item.reportable_type)} #${escapeHtml(item.reportable_id)}</p><p class="mt-2 break-words text-sm text-zinc-700">${escapeHtml(item.reason)}</p><p class="mt-2 text-xs text-zinc-500">${escapeHtml(formatDate(item.created_at))}</p></div><span class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-semibold">${escapeHtml(localizedStatus(item.status))}</span></div><form class="mt-4 flex flex-wrap items-end gap-2" data-report-id="${escapeHtml(item.id)}"><label class="text-sm font-semibold">${escapeHtml(labels.status)}<select name="status" class="mt-1 block rounded-lg border-zinc-300">${['open', 'resolved', 'dismissed'].map((value) => `<option value="${value}" ${item.status === value ? 'selected' : ''}>${escapeHtml(localizedStatus(value))}</option>`).join('')}</select></label><button type="submit" class="rounded-lg bg-gray-900 px-3 py-2 text-sm font-semibold text-white">${escapeHtml(labels.save)}</button></form>`
-        );
+        const subject = item.subject ? escapeHtml(item.subject) : `${escapeHtml(item.reportable_type)} #${escapeHtml(item.reportable_id)}`;
+        const messageText = item.message || item.reason || '—';
+        return `<article class="admin-report-card">
+          <div class="admin-report-card-head">
+            <span class="admin-report-icon"><span class="material-symbols-outlined" aria-hidden="true">${item.subject ? 'support_agent' : 'flag'}</span></span>
+            <span class="admin-report-status admin-report-status--${escapeHtml(item.status)}">${escapeHtml(localizedStatus(item.status))}</span>
+          </div>
+          <div class="admin-report-person">${reporter}</div>
+          <div class="admin-report-meta"><span>${escapeHtml(item.reportable_type)} #${escapeHtml(item.reportable_id)}</span><time datetime="${escapeHtml(item.created_at || '')}">${escapeHtml(formatDate(item.created_at))}</time></div>
+          <h2>${subject}</h2>
+          <p class="admin-report-message">${escapeHtml(messageText)}</p>
+          <form class="admin-report-update" data-report-id="${escapeHtml(item.id)}">
+            <label>${escapeHtml(labels.status)}<select name="status">${['open', 'resolved', 'dismissed'].map((value) => `<option value="${value}" ${item.status === value ? 'selected' : ''}>${escapeHtml(localizedStatus(value))}</option>`).join('')}</select></label>
+            <button type="submit"><span class="material-symbols-outlined" aria-hidden="true">save</span>${escapeHtml(labels.save)}</button>
+          </form>
+        </article>`;
     }).join('');
-
     const renderCollection = (items) => {
         const renderers = {
             categories: renderCategories,
@@ -545,13 +628,11 @@ if (root && configElement) {
         return renderers[moduleName]?.(items) || '';
     };
 
-    async function loadCollection(page = 1, clearMessage = true, append = false) {
+    async function loadCollection(page = 1, clearMessage = true) {
         const target = root.querySelector('[data-admin-results]');
         if (!target || !paths[moduleName]?.index) return;
-        if (append && state.mainLoading) return;
-        state.mainLoading = true;
         state.page = page;
-        if (!append) showSkeletons(target, 4);
+        showSkeletons(target, 4);
         if (clearMessage) displayMessage(message, '');
         try {
             const params = filterParams(page);
@@ -560,24 +641,22 @@ if (root && configElement) {
                 collectionRequest,
                 moduleName === 'listings' ? loadCategoryOptions() : Promise.resolve(),
             ]);
-            payload.data.forEach((item) => state.items.set(String(item.id), item));
             const markup = payload.data.length
                 ? renderCollection(payload.data)
-                : (!append ? `<div class="rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center text-zinc-500 sm:col-span-2">${escapeHtml(labels.no_results)}</div>` : '');
-            if (append) target.insertAdjacentHTML('beforeend', markup);
-            else { state.items = new Map(payload.data.map((item) => [String(item.id), item])); target.innerHTML = markup; }
+                : `<div class="rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center text-zinc-500 sm:col-span-2">${escapeHtml(labels.no_results)}</div>`;
+            state.items = new Map(payload.data.map((item) => [String(item.id), item]));
+            target.innerHTML = markup;
             target.setAttribute('aria-busy', 'false');
             setPager('[data-admin-pagination]', payload.meta, 'main');
-            observeAdminPager('[data-admin-pagination]');
         } catch (error) {
             showErrorPanel(target, error, 'main');
             setPager('[data-admin-pagination]', null, 'main');
-        } finally {
-            state.mainLoading = false;
         }
     }
 
     async function loadDashboard() {
+        if (dashboardLoading) return;
+        dashboardLoading = true;
         const statsTarget = root.querySelector('[data-dashboard-stats]');
         const financialTarget = root.querySelector('[data-dashboard-financial]');
         const inspectionsTarget = root.querySelector('[data-dashboard-inspections]');
@@ -599,7 +678,7 @@ if (root && configElement) {
         categoriesTarget?.setAttribute('aria-busy', 'true');
 
         try {
-            const payload = await request(paths.dashboard);
+            const payload = await request(`${paths.dashboard}?_=${Date.now()}`);
             const data = payload.data;
             const stats = [
                 [labels.users, data.stats.users, 'group'],
@@ -938,18 +1017,18 @@ if (root && configElement) {
             [statsTarget, financialTarget, inspectionsTarget, activityTarget, categoriesTarget, orderStatusTarget, inspectionStatusTarget, governoratesTarget].forEach((target) => {
                 if (target) target.setAttribute('aria-busy', 'false');
             });
+        } finally {
+            dashboardLoading = false;
         }
     }
 
-    async function loadSales(page = 1, clearMessage = true, append = false) {
+    async function loadSales(page = 1, clearMessage = true) {
         const target = root.querySelector('[data-sales-results]');
         const pager = root.querySelector('[data-sales-pagination]');
         const salesMessage = root.querySelector('[data-sales-message]');
         if (!target) return;
-        if (append && state.salesLoading) return;
-        state.salesLoading = true;
         state.salesPage = page;
-        if (!append) showSkeletons(target, 4);
+        showSkeletons(target, 4);
         if (clearMessage) displayMessage(salesMessage, '');
         try {
             const params = new URLSearchParams({ page: String(page), per_page: '12' });
@@ -958,17 +1037,13 @@ if (root && configElement) {
             const payload = await request(`${paths.orders.sales}?${params}`);
             const markup = payload.data.length
                 ? renderSales(payload.data)
-                : (!append ? `<div class="rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center text-zinc-500 sm:col-span-2">${escapeHtml(labels.no_results)}</div>` : '');
-            if (append) target.insertAdjacentHTML('beforeend', markup);
-            else target.innerHTML = markup;
+                : `<div class="rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center text-zinc-500 sm:col-span-2">${escapeHtml(labels.no_results)}</div>`;
+            target.innerHTML = markup;
             target.setAttribute('aria-busy', 'false');
             if (pager) pager.innerHTML = pagerMarkup(payload.meta, 'sales');
-            observeAdminPager('[data-sales-pagination]');
         } catch (error) {
             showErrorPanel(target, error, 'sales');
             if (pager) pager.innerHTML = '';
-        } finally {
-            state.salesLoading = false;
         }
     }
 
@@ -1339,27 +1414,14 @@ if (root && configElement) {
     });
     root.querySelector('[data-sales-search-button]')?.addEventListener('click', () => loadSales(1));
 
-    if ('IntersectionObserver' in window) {
-        adminPagerObserver = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                const pager = entry.target;
-                const buttons = [...pager.querySelectorAll('[data-admin-page]:not(:disabled)')];
-                if (pager.matches('[data-sales-pagination]')) {
-                    const nextButton = buttons.find((button) => Number(button.dataset.adminPage) > state.salesPage);
-                    if (nextButton) loadSales(Number(nextButton.dataset.adminPage), false, true);
-                    else adminPagerObserver.unobserve(pager);
-                } else {
-                    const nextButton = buttons.find((button) => Number(button.dataset.adminPage) > state.page);
-                    if (nextButton) loadCollection(Number(nextButton.dataset.adminPage), false, true);
-                    else adminPagerObserver.unobserve(pager);
-                }
-            });
-        }, { rootMargin: '500px 0px' });
-    }
-
     if (moduleName === 'dashboard') {
         loadDashboard();
+        window.setInterval(() => {
+            if (document.visibilityState === 'visible') loadDashboard();
+        }, 15000);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') loadDashboard();
+        });
     } else if (moduleName === 'orders') {
         loadOrders(1);
     } else {

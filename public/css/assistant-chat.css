@@ -12,6 +12,7 @@
   color: var(--assistant-ink);
   font-family: inherit;
 }
+.reloop-assistant.is-intro-hidden { visibility: hidden; opacity: 0; pointer-events: none; }
 .reloop-assistant *, .reloop-assistant *::before, .reloop-assistant *::after { box-sizing: border-box; }
 .reloop-assistant [hidden] { display: none !important; }
 .reloop-assistant-launcher {

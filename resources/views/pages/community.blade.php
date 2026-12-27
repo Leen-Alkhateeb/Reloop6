@@ -2,12 +2,13 @@
 @section('title', __('ui.community'))
 @push('head')
 <link rel="stylesheet" href="{{ asset('css/showcase.css') }}?v={{ filemtime(public_path('css/showcase.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/community-hero.css') }}?v={{ filemtime(public_path('css/community-hero.css')) }}">
 @endpush
 @section('content')
 @php($canInteract = auth()->check() && auth()->user()->role === 'user')
 <main class="reviews-community mx-auto max-w-7xl px-4 py-8 lg:px-6 lg:py-12">
     <header class="reviews-community-hero">
-        <div>
+        <div class="reviews-community-heading">
             <span class="reviews-community-eyebrow"><span class="material-symbols-outlined" aria-hidden="true">forum</span> RELOOP / {{ __('ui.community') }}</span>
             <h1>{{ __('ui.community_ratings_title') }}</h1>
             <p>{{ __('ui.community_ratings_intro') }}</p>

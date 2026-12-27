@@ -1,0 +1,84 @@
+.reviews-community .reviews-community-heading{
+  padding-inline-end:clamp(14rem,20vw,18rem);
+}
+.reviews-community .reviews-community-hero::after{
+  width:13rem;
+}
+.reviews-community .reviews-community-hero>.reviews-inbox-link{
+  position:absolute;
+  z-index:3;
+  inset-block-start:50%;
+  inset-inline-end:8%;
+  display:inline-flex;
+  width:12rem;
+  min-height:4rem;
+  align-items:center;
+  justify-content:center;
+  gap:.72rem;
+  transform:translateY(-50%);
+  border:1px solid #203326;
+  border-radius:1.1rem;
+  background:#203326;
+  padding:.85rem 1rem;
+  color:#fff;
+  font-size:.98rem;
+  font-weight:850;
+  box-shadow:0 16px 30px -18px #203326b8;
+  transition:background .18s ease,box-shadow .18s ease,translate .18s ease;
+}
+.reviews-community .reviews-community-hero>.reviews-inbox-link:hover{
+  translate:0 -2px;
+  background:#2d4934;
+  box-shadow:0 19px 34px -18px #203326c9;
+}
+.reviews-community .reviews-community-hero>.reviews-inbox-link:focus-visible{
+  outline:3px solid #83a951;
+  outline-offset:4px;
+}
+.reviews-community .reviews-inbox-link>span:first-child{
+  color:#c9f06a;
+  font-size:1.3rem;
+}
+.reviews-community .reviews-inbox-link>span:last-child:not(:first-child){
+  min-width:1.75rem;
+  height:1.75rem;
+  font-size:.8rem;
+}
+
+@media(max-width:640px){
+  .reviews-community .reviews-community-heading{
+    padding-inline-end:0;
+    padding-block-end:5rem;
+  }
+  .reviews-community .reviews-community-hero::after{
+    inset-block-start:auto;
+    inset-inline-end:1rem;
+    inset-block-end:1rem;
+    width:10rem;
+    transform:none;
+  }
+  .reviews-community .reviews-community-hero>.reviews-inbox-link{
+    inset-block-start:auto;
+    inset-inline-end:1.35rem;
+    inset-block-end:4.4rem;
+    width:9.3rem;
+    min-height:3.2rem;
+    gap:.5rem;
+    transform:none;
+    border-radius:.95rem;
+    padding:.65rem .75rem;
+    font-size:.86rem;
+  }
+  .reviews-community .reviews-inbox-link>span:first-child{font-size:1.15rem}
+}
+
+html[data-theme="dark"] .reviews-community .reviews-community-hero>.reviews-inbox-link{
+  border-color:#c9f06a;
+  background:#c9f06a;
+  color:#203529;
+}
+html[data-theme="dark"] .reviews-community .reviews-inbox-link>span:first-child{color:#36552b}
+html[data-theme="dark"] .reviews-community .reviews-inbox-link>span:last-child:not(:first-child){
+  background:#203529;
+  color:#e7f3d9;
+}

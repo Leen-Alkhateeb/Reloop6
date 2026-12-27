@@ -121,7 +121,13 @@ class UserFeatureController extends Controller
     public function dashboard()
     {
         $u=auth()->user();
-        return view('pages.dashboard',['profile'=>$u->profile,'submissions'=>$u->submissions()->latest()->take(5)->get(),'orders'=>$u->orders()->latest()->take(5)->get()]);
+        return view('pages.dashboard',[
+            'profile'=>$u->profile,
+            'inspectionCount'=>$u->submissions()->count(),
+            'orderCount'=>$u->orders()->count(),
+            'submissions'=>$u->submissions()->latest()->take(5)->get(),
+            'orders'=>$u->orders()->latest()->take(5)->get(),
+        ]);
     }
 
     public function profileEdit() { return view('pages.profile',['profile'=>auth()->user()->profile]); }

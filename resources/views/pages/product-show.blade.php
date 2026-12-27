@@ -7,6 +7,7 @@
   $mainPhoto = $gallery->first();
   $conditionLabel = __('ui.condition_'.$product->condition);
   $isArabic = app()->isLocale('ar');
+  $isOutOfStock = $product->status === 'sold_out' || $product->stock < 1;
 @endphp
 
 <main class="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
@@ -48,6 +49,7 @@
       <div class="flex flex-wrap items-center gap-2 text-xs font-bold tracking-wide text-[#66843f] sm:text-sm">
         <span class="rounded-full bg-lime-50 px-3 py-1.5">{{ $conditionLabel }}</span>
         @if($product->category)<span class="rounded-full bg-zinc-100 px-3 py-1.5 text-zinc-600">{{ $product->category->localized_name }}</span>@endif
+        @if($isOutOfStock)<span class="product-out-stock-pill"><span class="material-symbols-outlined" aria-hidden="true">remove_shopping_cart</span>{{ __('ui.listing_out_of_stock') }}</span>@endif
       </div>
       <h1 class="mt-4 text-3xl font-extrabold leading-tight text-[#18251f] sm:text-4xl">{{ $product->localized_name }}</h1>
       <p class="mt-4 text-xs font-extrabold uppercase tracking-[.16em] text-[#6c8a40]">{{ $isArabic ? 'الوصف وملاحظات الحالة' : 'Description and condition notes' }}</p>
@@ -80,18 +82,20 @@
 
       @if($canInteract)
         @if($product->seller_id !== auth()->id())
-          @if($product->status === 'available' && $product->stock > 0)
+          @if(!$isOutOfStock && $product->status === 'available')
             <form method="POST" action="{{ route('user.cart.store', $product) }}" class="mt-5">
               @csrf
               <label class="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-semibold"><span>{{ __('ui.cart_quantity') }} <span class="font-normal text-zinc-500">({{ $product->stock }} {{ $isArabic ? 'متوفر' : 'available' }})</span></span><input type="number" name="quantity" min="1" max="{{ $product->stock }}" value="1" class="w-20 rounded-xl border-zinc-300 bg-white text-center text-base font-bold"></label>
               <button type="submit" class="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#17231e] px-5 py-3 text-base font-bold text-white shadow-sm transition hover:bg-[#2b4435] focus:outline-none focus:ring-4 focus:ring-lime-200"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>{{ __('ui.add_to_cart') }}</button>
             </form>
           @else
-            <p class="mt-5 rounded-2xl bg-zinc-100 p-4 text-sm font-semibold text-zinc-600">{{ __('ui.listing_unavailable') }}</p>
+            <div class="product-out-stock-panel mt-5" role="status"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span><div><strong>{{ __('ui.listing_out_of_stock') }}</strong><p>{{ __('ui.listing_out_of_stock_note') }}</p></div></div>
           @endif
         @else
           <p class="mt-5 rounded-2xl bg-lime-50 p-4 text-sm font-semibold text-[#1b3326]">{{ __('ui.your_listing') }}</p>
         @endif
+      @elseif($isOutOfStock)
+        <div class="product-out-stock-panel mt-5" role="status"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span><div><strong>{{ __('ui.listing_out_of_stock') }}</strong><p>{{ __('ui.listing_out_of_stock_note') }}</p></div></div>
       @elseif(!auth()->check())
         <a href="{{ route('login') }}" class="mt-5 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#17231e] px-5 py-3 font-bold text-white hover:bg-[#2b4435]"><span class="material-symbols-outlined" aria-hidden="true">login</span>{{ __('ui.login_purchase') }}</a>
       @endif

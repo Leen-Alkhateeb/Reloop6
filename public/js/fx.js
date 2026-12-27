@@ -13,6 +13,14 @@ const band = document.querySelector('.kinetic p');
 if (band && !still) addEventListener('scroll', () => band.style.setProperty('--k', -(scrollY * .45 % (band.offsetWidth / 3)) + 'px'), { passive: true });
 
 const hero = document.querySelector('[data-nova]'); if (!hero) return;
+const introSplash = document.querySelector('.ink');
+const introStyle = introSplash ? getComputedStyle(introSplash) : null;
+const introActive = Boolean(introSplash && !still && introStyle.visibility !== 'hidden' && introStyle.animationName.includes('ink-out'));
+const assistant = document.querySelector('[data-reloop-assistant]');
+if (introActive) {
+  hero.classList.add('is-intro-covered');
+  assistant?.classList.add('is-intro-hidden');
+}
 const cv = hero.querySelector('canvas'), g = cv.getContext('2d'), photos = [...hero.querySelectorAll('.nova-photos img')];
 const off = document.createElement('canvas'); off.width = off.height = 300;
 const o = off.getContext('2d', { willReadFrequently: true });
@@ -63,6 +71,21 @@ hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect
 hero.addEventListener('pointerleave', () => { mx = my = -999; });
 hero.addEventListener('pointerdown', () => dots.forEach(p => { p.vx += (Math.random() - .5) * 60; p.vy += (Math.random() - .5) * 60; }));
 new IntersectionObserver(([e]) => { const was = live; live = e.isIntersecting; if (live && !was && !still) paint(); }).observe(hero);
-if (!still) setInterval(() => { if (live) { step++; next(); } }, 4200);
+let rotationTimer = null;
+const startPhotoRotation = () => {
+  if (!still && !rotationTimer) rotationTimer = setInterval(() => { if (live) { step++; next(); } }, 4200);
+};
+if (introActive) {
+  const finishIntro = event => {
+    if (event.target !== introSplash || event.animationName !== 'ink-out') return;
+    introSplash.removeEventListener('animationend', finishIntro);
+    hero.classList.remove('is-intro-covered');
+    assistant?.classList.remove('is-intro-hidden');
+    startPhotoRotation();
+  };
+  introSplash.addEventListener('animationend', finishIntro);
+} else {
+  startPhotoRotation();
+}
 paint();
 })();

@@ -1,4 +1,4 @@
-<dialog id="inspection-delete-dialog" class="w-[min(92vw,30rem)] rounded-2xl border border-zinc-200 bg-white p-0 text-gray-900 shadow-2xl backdrop:bg-slate-950/60">
+<dialog id="inspection-delete-dialog" class="inspection-delete-dialog w-[min(92vw,30rem)] rounded-2xl border border-zinc-200 bg-white p-0 text-gray-900 shadow-2xl backdrop:bg-slate-950/60">
   <form id="inspection-delete-form" method="POST" class="p-6">
     @csrf
     @method('DELETE')

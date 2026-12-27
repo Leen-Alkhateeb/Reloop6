@@ -19,7 +19,7 @@ class AdminDashboardController extends AdminApiController
 {
     public function __invoke(): JsonResponse
     {
-        $dashboardData = Cache::remember('admin-dashboard-v3-'.app()->getLocale(), now()->addSeconds(15), function (): array {
+        $dashboardData = Cache::remember('admin-dashboard-v3-'.app()->getLocale(), now()->addSeconds(3), function (): array {
         $financial = SaleFinancialRecord::query()
             ->selectRaw(
                 'COALESCE(SUM(sale_amount), 0) + '.
