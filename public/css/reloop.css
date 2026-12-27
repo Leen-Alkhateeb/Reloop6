@@ -2487,3 +2487,12 @@ html[data-theme="dark"] .ai-studio-page>div[role="alert"]{border-color:#9f3341!i
 html[data-theme="dark"] .ai-studio-page #scan-alert{border-color:#f87171!important;background:#2a171a!important;color:#fecaca!important}
 html[data-theme="dark"] .ai-studio-page #scan-alert-title,html[data-theme="dark"] .ai-studio-page #scan-alert p{color:#fecaca!important}
 
+.repair-service-grid article{position:relative;isolation:isolate;overflow:hidden;border-color:#dce8d2;transition:transform .28s cubic-bezier(.2,.75,.25,1),border-color .28s,box-shadow .28s,background-color .28s}
+.repair-service-grid article:before{position:absolute;z-index:0;inset:-45%;border-radius:50%;background:radial-gradient(circle at 50% 50%,#c5f04a55 0, #c5f04a25 24%,transparent 58%);content:"";opacity:0;transform:scale(.72);transition:opacity .3s ease,transform .45s cubic-bezier(.2,.75,.25,1);pointer-events:none}
+.repair-service-grid article:hover,.repair-service-grid article:focus-within{transform:translateY(-5px);border-color:#a9d76c;background:#fbfff6;box-shadow:0 0 0 1px #c5f04a52,0 18px 38px -20px #82ad3b8c}
+.repair-service-grid article:hover:before,.repair-service-grid article:focus-within:before{opacity:1;transform:scale(1)}
+.repair-service-grid article>*{position:relative;z-index:1}
+.repair-service-grid article>span{transition:transform .28s ease,background-color .28s ease,box-shadow .28s ease}
+.repair-service-grid article:hover>span,.repair-service-grid article:focus-within>span{transform:translateY(-2px) rotate(-4deg);background:#dff3b5;box-shadow:0 0 0 5px #c5f04a22}
+@media(prefers-reduced-motion:reduce){.repair-service-grid article,.repair-service-grid article:before,.repair-service-grid article>span{transition:none!important}}
+

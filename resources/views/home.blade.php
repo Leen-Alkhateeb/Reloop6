@@ -4,6 +4,8 @@
 
 @push('head')
 <link rel="stylesheet" href="{{ asset('css/showcase.css') }}?v={{ filemtime(public_path('css/showcase.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/home-faq.css') }}?v={{ filemtime(public_path('css/home-faq.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/home-video.css') }}?v={{ filemtime(public_path('css/home-video.css')) }}">
 @endpush
 @section('content')
 @php($firstSlide = $slides->first())
@@ -56,18 +58,42 @@
     </div>
 </section>
 
-<section class="recycling-video-section" aria-label="{{ __('ui.video_aria') }}">
-    <video class="recycling-loop-video" autoplay muted loop playsinline preload="metadata" aria-label="{{ __('ui.video_aria') }}">
-        <source src="https://erp-recycling.org/ie/wp-content/uploads/sites/19/2022/10/MyWaste-Electronics-Final-Animation-1920x1080-Revised.mp4" type="video/mp4">
-        {{ __('ui.video_unavailable') }}
-    </video>
+<section class="recycling-video-section" aria-labelledby="home-video-title" data-reveal>
+    <div class="home-video-feature">
+        <div class="home-video-copy">
+            <h2 id="home-video-title"><span class="home-video-title-highlight">{{ __('ui.device_next_title') }}</span></h2>
+            <p>{{ __('ui.device_next_text') }}</p>
+        </div>
+        <div class="home-video-visual">
+            <span class="home-video-orbit" aria-hidden="true"></span>
+            <div class="home-video-frame"><video class="recycling-loop-video" autoplay muted loop playsinline preload="metadata" aria-label="{{ __('ui.video_aria') }}">
+                <source src="https://erp-recycling.org/ie/wp-content/uploads/sites/19/2022/10/MyWaste-Electronics-Final-Animation-1920x1080-Revised.mp4" type="video/mp4">
+                {{ __('ui.video_unavailable') }}
+            </video><span class="home-video-frame-caption"><span class="material-symbols-outlined" aria-hidden="true">eco</span>{{ __('ui.home_better_in_circulation') }}</span></div>
+        </div>
+    </div>
 </section>
 
 <section class="home-impact-section" data-reveal aria-labelledby="home-impact-title">
-    <div class="mx-auto max-w-7xl px-4 py-16 lg:px-6"><div class="home-impact-card"><div class="home-impact-copy"><span class="section-kicker">{{ __('ui.better_second_life') }}</span><h2 id="home-impact-title">{{ __('ui.home_impact_title') }}</h2><p>{{ __('ui.home_impact_description') }}</p><a href="{{ route('about') }}" class="home-inline-link">{{ __('ui.our_mission') }} <span aria-hidden="true">↗</span></a></div><div class="home-impact-metrics"><div><strong>{{ $slides->count() }}</strong><span>{{ __('ui.home_device_categories') }}</span></div><div><strong>{{ $hubCount }}</strong><span>{{ __('ui.home_active_centers') }}</span></div><span class="home-impact-stamp"><span class="material-symbols-outlined">eco</span> {{ __('ui.home_better_in_circulation') }}</span></div></div></div>
+    <div class="mx-auto max-w-7xl px-4 py-16 lg:px-6"><div class="home-impact-card"><div class="home-impact-copy"><span class="section-kicker">{{ __('ui.better_second_life') }}</span><h2 id="home-impact-title">{{ __('ui.home_impact_title') }}</h2><p>{{ __('ui.home_impact_description') }}</p></div><div class="home-impact-metrics"><div><strong>{{ $slides->count() }}</strong><span>{{ __('ui.home_device_categories') }}</span></div><div><strong>{{ $hubCount }}</strong><span>{{ __('ui.home_active_centers') }}</span></div><span class="home-impact-stamp"><span class="material-symbols-outlined">eco</span> {{ __('ui.home_better_in_circulation') }}</span></div></div></div>
 </section>
 
-<section class="home-final-cta" data-reveal><div class="mx-auto flex max-w-7xl flex-col items-start gap-7 px-4 py-16 sm:flex-row sm:items-center sm:justify-between lg:px-6"><div><span class="section-kicker">{{ __('ui.home_final_kicker') }}</span><h2 class="mt-2 text-3xl font-bold sm:text-4xl">{{ __('ui.home_final_title') }}</h2></div><a href="{{ auth()->check() ? route('dashboard') : route('register') }}" class="hero-primary">{{ __('ui.start_your_loop') }} <span aria-hidden="true">↗</span></a></div></section>
+<section class="home-faq" aria-labelledby="home-faq-title" data-reveal>
+    <div class="home-faq-inner">
+        <div class="home-faq-heading">
+            <div><span class="home-faq-kicker"><span class="material-symbols-outlined" aria-hidden="true">help</span>{{ __('ui.faq_kicker') }}</span><h2 id="home-faq-title">{{ __('ui.faq_title') }}</h2><p>{{ __('ui.faq_intro') }}</p></div>
+        </div>
+        <div class="home-faq-stack" aria-label="{{ __('ui.faq_title') }}">
+                @foreach(range(1, 4) as $faqNumber)
+                    <article class="home-faq-stack-card" tabindex="0">
+                        <div class="home-faq-card-top"><span class="home-faq-card-brand"><img src="{{ asset('reloop-mark.svg?v=4') }}" alt="" width="26" height="26"> RELOOP</span><span class="home-faq-card-mark material-symbols-outlined" aria-hidden="true">{{ $faqNumber % 2 ? 'help' : 'devices' }}</span></div>
+                        <div class="home-faq-stack-content"><h3>{{ __('ui.faq_q_'.$faqNumber) }}</h3><p>{{ __('ui.faq_a_'.$faqNumber) }}</p></div>
+                        <div class="home-faq-card-foot"><span class="material-symbols-outlined" aria-hidden="true">recycling</span>{{ __('ui.faq_package_stamp') }}<span class="home-faq-card-orbit" aria-hidden="true"></span></div>
+                    </article>
+                @endforeach
+        </div>
+    </div>
+</section>
 @endsection
 
 @push('scripts')

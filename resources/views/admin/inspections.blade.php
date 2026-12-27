@@ -1,5 +1,8 @@
 @extends('layouts.app')
 @section('title', __('admin.inspections'))
+@push('head')
+<link rel="stylesheet" href="{{ asset('css/admin-inspections.css') }}?v={{ filemtime(public_path('css/admin-inspections.css')) }}">
+@endpush
 @section('content')
 <section class="admin-workspace-page admin-page mx-auto max-w-7xl px-4 py-8 sm:py-12" data-admin-module="inspections">
     <span class="section-kicker">{{ __('admin.review') }}</span><h1 class="mt-2 text-3xl font-bold sm:text-4xl">{{ __('admin.inspections') }}</h1>

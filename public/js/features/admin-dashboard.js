@@ -466,7 +466,7 @@ if (root && configElement) {
                 : `<button type="button" data-mark-inspection-read="${item.id}" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-lime-700 bg-white px-4 py-2 text-sm font-bold text-lime-900 transition hover:bg-lime-50 sm:w-auto"><span class="material-symbols-outlined text-lg" aria-hidden="true">check</span>${escapeHtml(labels.inspection_mark_as_read)}</button>`;
         const statusSelect = `<select name="${completed ? 'status_display' : 'status'}" aria-label="${escapeHtml(labels.status)}" class="rounded-xl border-zinc-300" ${completed ? 'disabled' : ''}>${['pending_admin', 'approved', 'rejected'].map((value) => `<option value="${value}" ${value === (completed ? 'approved' : item.status) ? 'selected' : ''}>${escapeHtml(localizedStatus(value))}</option>`).join('')}</select>${completed ? '<input type="hidden" name="status" value="approved">' : ''}`;
         const fieldClass = 'min-h-11 w-full rounded-xl border-zinc-300 bg-white text-sm';
-        const field = (label, input) => `<label class="grid min-w-0 gap-1.5 text-xs font-semibold text-zinc-600">${escapeHtml(label)}${input}</label>`;
+        const field = (label, input, modifier = '') => `<label class="admin-inspection-field ${modifier}">${escapeHtml(label)}${input}</label>`;
         const reviewFields = [
             field(labels.status, statusSelect.replace('rounded-xl border-zinc-300', fieldClass)),
             field(labels.condition, `<select name="condition" aria-label="${escapeHtml(labels.condition)}" class="${fieldClass}">${['working', 'damaged', 'broken', 'unknown'].map((value) => `<option value="${value}" ${value === item.condition ? 'selected' : ''}>${escapeHtml(localizedCondition(value))}</option>`).join('')}</select>`),
@@ -474,11 +474,11 @@ if (root && configElement) {
             field(labels.brand, `<input name="brand" value="${escapeHtml(item.brand || '')}" class="${fieldClass}">`),
             field(labels.model, `<input name="model" value="${escapeHtml(item.model || '')}" class="${fieldClass}">`),
             field(labels.estimated_value, `<div class="relative"><input name="estimated_value" type="number" min="0" step="0.01" value="${escapeHtml(item.estimated_value ?? '')}" class="${fieldClass} pe-12"><span class="pointer-events-none absolute inset-y-0 end-3 flex items-center text-[11px] font-bold text-zinc-400">JOD</span></div>`),
-            field(labels.review_notes, `<input name="notes" value="${escapeHtml(item.rejection_reason || '')}" class="${fieldClass}">`),
+            field(labels.review_notes, `<textarea name="notes" rows="2" class="${fieldClass}">${escapeHtml(item.rejection_reason || '')}</textarea>`, 'admin-inspection-field--notes'),
         ].join('');
 
-        return `<article class="overflow-hidden rounded-2xl border border-zinc-200 bg-white p-0 shadow-sm transition hover:border-lime-300 hover:shadow-md">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 bg-gradient-to-r from-lime-50 via-white to-white p-3 sm:p-4">
+        return `<article class="admin-inspection-card">
+            <header class="admin-inspection-header">
                 <div class="min-w-0 flex-1">
                     <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                         <h2 class="max-w-full truncate text-base font-bold text-[#1b3326] sm:text-lg">${escapeHtml(item.title)}</h2>
@@ -491,10 +491,10 @@ if (root && configElement) {
                     ${ai || item.dropoff_deadline ? `<div class="mt-2 flex flex-wrap gap-2">${ai ? `<span class="rounded-lg bg-lime-50 px-2.5 py-1 text-xs font-medium text-[#1b3326]">${escapeHtml(ai.detected_item || '—')} · ${escapeHtml(localizedCondition(ai.condition))} · ${escapeHtml(ai.confidence ?? '—')}%</span>` : ''}${item.dropoff_deadline ? `<span class="rounded-lg bg-white/80 px-2.5 py-1 text-xs font-medium text-zinc-600">${escapeHtml(labels.dropoff_deadline)}: ${escapeHtml(formatDate(item.dropoff_deadline))}</span>` : ''}</div>` : ''}
                 </div>
                 <a href="${escapeHtml(paths.inspections.webShow.replace('__id__', encodeURIComponent(item.id)))}" class="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-semibold transition hover:border-lime-500 hover:bg-lime-50"><span class="material-symbols-outlined text-base">image</span>${escapeHtml(labels.view_photos)} (${item.images_count})</a>
-            </div>
-            <form class="grid gap-3 bg-[#fbfcfa] p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3" data-review-id="${item.id}">
+            </header>
+            <form class="admin-inspection-form" data-review-id="${item.id}">
                 ${reviewFields}
-                <div class="flex flex-col gap-3 border-t border-zinc-200 pt-4 sm:col-span-2 sm:flex-row sm:flex-wrap sm:items-center xl:col-span-3"><button type="submit" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1b3326] px-5 font-bold text-white shadow-sm transition hover:bg-[#294a37] sm:w-auto"><span class="material-symbols-outlined text-lg">verified</span>${escapeHtml(item.status === 'approved' ? labels.save_review : labels.approve_inspection)}</button>${visitAction}${readAction}</div>
+                <div class="admin-inspection-actions"><button type="submit" class="admin-inspection-submit"><span class="material-symbols-outlined" aria-hidden="true">verified</span>${escapeHtml(item.status === 'approved' ? labels.save_review : labels.approve_inspection)}</button>${visitAction}${readAction}</div>
             </form>
         </article>`;
     }).join('');
