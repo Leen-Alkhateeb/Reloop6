@@ -3777,3 +3777,7 @@ Content-Transfer-Encoding: quoted-printable
 #54 C:/xampp/htdocs/Reloop6/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php(23): require_once('C://xampp//htdocs...')
 #55 {main}
 "} 
+[2026-12-28 12:23:00] local.WARNING: Gemini moderation failed {"status":404} 
+[2026-12-28 12:23:02] local.WARNING: Gemini moderation failed {"status":404} 
+[2026-12-28 12:23:35] local.WARNING: Gemini moderation failed {"status":404} 
+[2026-12-28 12:23:37] local.WARNING: Gemini moderation failed {"status":404} 

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', __('ui.login_title'))
 @section('content')
-<main class="auth-experience">
+<main class="auth-experience auth-login-experience">
     <div class="auth-layout">
         <aside class="auth-story">
             <a href="{{ route('home') }}" class="auth-story-brand" aria-label="{{ __('ui.brand_home') }}">
